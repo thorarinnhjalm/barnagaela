@@ -1,12 +1,489 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Lúlla Parenting Web App)
+// ===============================================================
+//
+// Collection: users/{userId}
+// Document ID: Firebase Auth UID
+// Fields:
+//   - displayName: string (optional, 0..100 chars) - parent's display name
+//   - email: string (optional, empty or valid email <= 254 chars) - PII, owner-only
+//   - photoURL: string (optional, empty or http(s) URL <= 2048 chars) - avatar URL
+//   - activeBabyId: string | null (optional, <= 128 chars) - currently selected baby doc ID
+//   - diaryMigrated: bool (optional) - localStorage migration flag
+//   - createdAt: timestamp (required on create, immutable) - account doc creation time
+//
+// Collection: users/{userId}/diary/{entryId}
+// Document ID: auto-generated
+// Fields:
+//   - date: string (required, 1..64 chars) - local datetime string (YYYY-MM-DDTHH:mm)
+//   - category: string (required, enum: 'gratur' | 'svefn' | 'faeding' | 'almennt')
+//   - text: string (required, 0..5000 chars) - diary note text
+//   - source: string (optional, 1..32 chars) - origin tag (e.g. 'app')
+//   - createdAt: timestamp (required on create, immutable)
+//
+// Collection: users/{userId}/babies/{babyId}
+// Document ID: auto-generated
+// Fields:
+//   - name: string (required, 1..100 chars) - baby's name
+//   - dateOfBirth: string (optional, 0..32 chars) - YYYY-MM-DD or empty string
+//   - memberUids: list<string> (optional, max 10 items) - co-parent Auth UIDs
+//   - ownerUid: string (optional, immutable, == userId) - optional owner UID mirror
+//   - createdAt: timestamp (required on create, immutable)
+//
+// Subcollection: users/{userId}/babies/{babyId}/feedings/{entryId} (and /feeding/{entryId})
+// Fields:
+//   - time: string (required, 1..64 chars) - ISO 8601 timestamp string
+//   - type: string (required, enum: 'breast-left' | 'breast-right' | 'bottle' | 'solids')
+//   - durationMin: number (required, 0..1440)
+//   - amountMl: number (optional, 0..5000)
+//   - notes: string (optional, 0..1000 chars)
+//   - loggedBy: string (optional, 1..128 chars)
+//   - createdAt: timestamp (required on create, immutable)
+//
+// Subcollection: users/{userId}/babies/{babyId}/sleeps/{entryId} (and /sleep/{entryId})
+// Fields:
+//   - startTime: string (required, 1..64 chars) - ISO 8601 timestamp string
+//   - endTime: string | null (required, 1..64 chars if string)
+//   - durationMin: number | null (required, 0..2880 if number)
+//   - notes: string (optional, 0..1000 chars)
+//   - loggedBy: string (optional, 1..128 chars)
+//   - createdAt: timestamp (required on create, immutable)
+//
+// Subcollection: users/{userId}/babies/{babyId}/cryings/{entryId} (and /crying/{entryId})
+// Fields:
+//   - startTime: string (required, 1..64 chars) - ISO 8601 timestamp string
+//   - durationMin: number (required, 0..1440)
+//   - helped: list<string> (required, max 10 items, values in allowed soothing enum)
+//   - helpedOther: string (optional, 0..200 chars)
+//   - notes: string (optional, 0..1000 chars)
+//   - loggedBy: string (optional, 1..128 chars)
+//   - createdAt: timestamp (required on create, immutable)
+//
+// Subcollection: users/{userId}/babies/{babyId}/growth/{entryId}
+// Fields:
+//   - date: string (required, 1..32 chars) - YYYY-MM-DD
+//   - weightKg: number (optional, > 0 && <= 100)
+//   - lengthCm: number (optional, > 0 && <= 250)
+//   - headCm: number (optional, > 0 && <= 100)
+//   - notes: string (optional, 0..1000 chars)
+//   - loggedBy: string (optional, 1..128 chars)
+//   - createdAt: timestamp (required on create, immutable)
+//
+// Collection: users/{userId}/sharedLinks/{linkId}
+// Document ID: auto-generated or composite key
+// Fields:
+//   - ownerUid: string (required, immutable, 1..128 chars) - baby owner's Auth UID
+//   - babyId: string (required, immutable, 1..128 chars) - baby doc ID under ownerUid
+//   - babyName: string (optional, 0..100 chars) - cached display name
+//   - ownerName: string (optional, 0..100 chars) - cached owner display name
+//   - createdAt: timestamp | number (optional, immutable)
+//   - joinedAt: timestamp | number (optional, immutable)
+//
+// Collection: invites/{code}
+// Document ID: 6-character alphanumeric invite code
+// Fields:
+//   - ownerUid: string (required, == request.auth.uid on create, 1..128 chars)
+//   - babyId: string (required, 1..128 chars, must exist under ownerUid)
+//   - babyName: string (required, 1..100 chars)
+//   - expiresAt: number (required, > 0) - epoch timestamp in ms
+//   - ownerName: string (optional, 0..100 chars)
+//   - createdAt: timestamp | number (optional)
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
 
-      match /babies/{babyId}/{document=**} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() <= 254 &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() <= 2048 &&
+             (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function isValidNumberRange(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    function isValidOptionalNumberRange(data, field, minVal, maxVal) {
+      return !(field in data) || isValidNumberRange(data[field], minVal, maxVal);
+    }
+
+    function isValidCreatedAtOnCreate(data) {
+      return 'createdAt' in data &&
+             data.createdAt is timestamp &&
+             data.createdAt == request.time;
+    }
+
+    // Check if the authenticated user is listed in a baby document's memberUids
+    function isBabyMemberData(babyData) {
+      return isAuthenticated() &&
+             'memberUids' in babyData &&
+             babyData.memberUids is list &&
+             request.auth.uid in babyData.memberUids;
+    }
+
+    // Check if the authenticated user is a co-parent of users/{userId}/babies/{babyId}
+    function isBabyCoParent(userId, babyId) {
+      let babyPath = /databases/$(database)/documents/users/$(userId)/babies/$(babyId);
+      return isAuthenticated() &&
+             exists(babyPath) &&
+             isBabyMemberData(get(babyPath).data);
+    }
+
+    // Owner (zero extra reads) or verified co-parent (1 get())
+    function isOwnerOrBabyMember(userId, babyId) {
+      return isOwner(userId) || isBabyCoParent(userId, babyId);
+    }
+
+    // Tightly scoped co-parent self-join when redeeming an invite:
+    // Can ONLY touch memberUids, cannot remove existing members, and can ONLY add request.auth.uid.
+    function isCoParentSelfJoin(userId) {
+      let prev = ('memberUids' in resource.data && resource.data.memberUids is list)
+        ? resource.data.memberUids
+        : [];
+      let next = request.resource.data.get('memberUids', null);
+      return isAuthenticated() &&
+             request.auth.uid != userId &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids']) &&
+             isValidList(next, 10) &&
+             request.auth.uid in next &&
+             next.hasAll(prev) &&
+             (
+               (!(request.auth.uid in prev) && next.size() == prev.size() + 1) ||
+               (request.auth.uid in prev && next.size() == prev.size())
+             );
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasOnlyAllowedFields([
+               'displayName', 'email', 'photoURL', 'activeBabyId',
+               'diaryMigrated', 'createdAt'
+             ]) &&
+             isValidOptionalString(data, 'displayName', 0, 100) &&
+             (!('email' in data) || data.email == '' || isValidEmail(data.email)) &&
+             (!('photoURL' in data) || data.photoURL == '' || isValidUrl(data.photoURL)) &&
+             (!('activeBabyId' in data) || data.activeBabyId == null || isValidString(data.activeBabyId, 1, 128)) &&
+             (!('diaryMigrated' in data) || data.diaryMigrated is bool) &&
+             (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidDiaryEntry(data) {
+      return hasOnlyAllowedFields(['date', 'category', 'text', 'source', 'createdAt']) &&
+             hasRequiredFields(['date', 'category', 'text']) &&
+             isValidString(data.date, 1, 64) &&
+             data.category in ['gratur', 'svefn', 'faeding', 'almennt'] &&
+             isValidString(data.text, 0, 5000) &&
+             isValidOptionalString(data, 'source', 1, 32) &&
+             (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidBaby(data, userId) {
+      return hasOnlyAllowedFields(['name', 'dateOfBirth', 'memberUids', 'ownerUid', 'createdAt']) &&
+             hasRequiredFields(['name']) &&
+             isValidString(data.name, 1, 100) &&
+             isValidOptionalString(data, 'dateOfBirth', 0, 32) &&
+             (!('memberUids' in data) || isValidList(data.memberUids, 10)) &&
+             (!('ownerUid' in data) || data.ownerUid == userId) &&
+             (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidFeeding(data) {
+      return hasOnlyAllowedFields([
+               'time', 'type', 'durationMin', 'amountMl', 'notes', 'loggedBy', 'createdAt'
+             ]) &&
+             hasRequiredFields(['time', 'type', 'durationMin']) &&
+             isValidString(data.time, 1, 64) &&
+             data.type in ['breast-left', 'breast-right', 'bottle', 'solids'] &&
+             isValidNumberRange(data.durationMin, 0, 1440) &&
+             isValidOptionalNumberRange(data, 'amountMl', 0, 5000) &&
+             isValidOptionalString(data, 'notes', 0, 1000) &&
+             isValidOptionalString(data, 'loggedBy', 1, 128) &&
+             (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidSleep(data) {
+      return hasOnlyAllowedFields([
+               'startTime', 'endTime', 'durationMin', 'notes', 'loggedBy', 'createdAt'
+             ]) &&
+             hasRequiredFields(['startTime', 'endTime', 'durationMin']) &&
+             isValidString(data.startTime, 1, 64) &&
+             (data.endTime == null || isValidString(data.endTime, 1, 64)) &&
+             (data.durationMin == null || isValidNumberRange(data.durationMin, 0, 2880)) &&
+             isValidOptionalString(data, 'notes', 0, 1000) &&
+             isValidOptionalString(data, 'loggedBy', 1, 128) &&
+             (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidCrying(data) {
+      return hasOnlyAllowedFields([
+               'startTime', 'durationMin', 'helped', 'helpedOther', 'notes', 'loggedBy', 'createdAt'
+             ]) &&
+             hasRequiredFields(['startTime', 'durationMin', 'helped']) &&
+             isValidString(data.startTime, 1, 64) &&
+             isValidNumberRange(data.durationMin, 0, 1440) &&
+             isValidList(data.helped, 10) &&
+             data.helped.hasOnly(['swaddle', 'whiteNoise', 'walking', 'feeding', 'diaper', 'holding', 'nothing']) &&
+             isValidOptionalString(data, 'helpedOther', 0, 200) &&
+             isValidOptionalString(data, 'notes', 0, 1000) &&
+             isValidOptionalString(data, 'loggedBy', 1, 128) &&
+             (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidGrowth(data) {
+      return hasOnlyAllowedFields([
+               'date', 'weightKg', 'lengthCm', 'headCm', 'notes', 'loggedBy', 'createdAt'
+             ]) &&
+             hasRequiredFields(['date']) &&
+             isValidString(data.date, 1, 32) &&
+             (('weightKg' in data) || ('lengthCm' in data) || ('headCm' in data)) &&
+             isValidOptionalNumberRange(data, 'weightKg', 0.1, 100) &&
+             isValidOptionalNumberRange(data, 'lengthCm', 10, 250) &&
+             isValidOptionalNumberRange(data, 'headCm', 10, 100) &&
+             isValidOptionalString(data, 'notes', 0, 1000) &&
+             isValidOptionalString(data, 'loggedBy', 1, 128) &&
+             (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidSharedLink(data) {
+      return hasOnlyAllowedFields([
+               'ownerUid', 'babyId', 'babyName', 'ownerName', 'createdAt', 'joinedAt'
+             ]) &&
+             hasRequiredFields(['ownerUid', 'babyId']) &&
+             isValidString(data.ownerUid, 1, 128) &&
+             isValidString(data.babyId, 1, 128) &&
+             isValidOptionalString(data, 'babyName', 0, 100) &&
+             isValidOptionalString(data, 'ownerName', 0, 100) &&
+             (!('createdAt' in data) || data.createdAt is timestamp || data.createdAt is int || data.createdAt is float) &&
+             (!('joinedAt' in data) || data.joinedAt is timestamp || data.joinedAt is int || data.joinedAt is float);
+    }
+
+    function isValidInvite(data) {
+      return hasOnlyAllowedFields([
+               'ownerUid', 'babyId', 'babyName', 'expiresAt', 'ownerName', 'createdAt'
+             ]) &&
+             hasRequiredFields(['ownerUid', 'babyId', 'babyName', 'expiresAt']) &&
+             isValidString(data.ownerUid, 1, 128) &&
+             isValidString(data.babyId, 1, 128) &&
+             isValidString(data.babyName, 1, 100) &&
+             (data.expiresAt is int || data.expiresAt is float) && data.expiresAt > 0 &&
+             isValidOptionalString(data, 'ownerName', 0, 100) &&
+             (!('createdAt' in data) || data.createdAt is timestamp || data.createdAt is int || data.createdAt is float);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. User profiles (contains PII — strictly owner-only)
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       uidUnchanged() &&
+                       isValidUser(request.resource.data) &&
+                       isValidCreatedAtOnCreate(request.resource.data);
+      allow update: if isOwner(userId) &&
+                       uidNotModified() &&
+                       isValidUser(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isOwner(userId);
+
+      // 2. Personal diary entries (strictly owner-only)
+      match /diary/{entryId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidDiaryEntry(request.resource.data) &&
+                         isValidCreatedAtOnCreate(request.resource.data);
+        allow update: if isOwner(userId) &&
+                         isValidDiaryEntry(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['createdAt']);
+        allow delete: if isOwner(userId);
       }
+
+      // 3. Shared baby pointers for co-parenting (strictly owner-only)
+      match /sharedLinks/{linkId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidSharedLink(request.resource.data);
+        allow update: if isOwner(userId) &&
+                         isValidSharedLink(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['ownerUid', 'babyId', 'createdAt', 'joinedAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      // 4. Babies and their tracker subcollections
+      match /babies/{babyId} {
+        // Owner can get/list all their babies; co-parents can get a specific shared baby
+        allow get: if isOwner(userId) || isBabyMemberData(resource.data);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidBaby(request.resource.data, userId) &&
+                         isValidCreatedAtOnCreate(request.resource.data);
+
+        // Owner can update baby profile & memberUids; co-parent redeeming an invite can only add themselves to memberUids
+        allow update: if isValidBaby(request.resource.data, userId) &&
+                         areImmutableFieldsUnchanged(['createdAt', 'ownerUid']) &&
+                         (isOwner(userId) || isCoParentSelfJoin(userId));
+
+        allow delete: if isOwner(userId);
+
+        // Feeding logs (supports both 'feedings' used in app and 'feeding')
+        match /feedings/{entryId} {
+          allow read: if isOwnerOrBabyMember(userId, babyId);
+          allow create: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidFeeding(request.resource.data) &&
+                           isValidCreatedAtOnCreate(request.resource.data);
+          allow update: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidFeeding(request.resource.data) &&
+                           areImmutableFieldsUnchanged(['createdAt']);
+          allow delete: if isOwnerOrBabyMember(userId, babyId);
+        }
+
+        match /feeding/{entryId} {
+          allow read: if isOwnerOrBabyMember(userId, babyId);
+          allow create: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidFeeding(request.resource.data) &&
+                           isValidCreatedAtOnCreate(request.resource.data);
+          allow update: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidFeeding(request.resource.data) &&
+                           areImmutableFieldsUnchanged(['createdAt']);
+          allow delete: if isOwnerOrBabyMember(userId, babyId);
+        }
+
+        // Sleep logs (supports both 'sleeps' used in app and 'sleep')
+        match /sleeps/{entryId} {
+          allow read: if isOwnerOrBabyMember(userId, babyId);
+          allow create: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidSleep(request.resource.data) &&
+                           isValidCreatedAtOnCreate(request.resource.data);
+          allow update: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidSleep(request.resource.data) &&
+                           areImmutableFieldsUnchanged(['createdAt']);
+          allow delete: if isOwnerOrBabyMember(userId, babyId);
+        }
+
+        match /sleep/{entryId} {
+          allow read: if isOwnerOrBabyMember(userId, babyId);
+          allow create: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidSleep(request.resource.data) &&
+                           isValidCreatedAtOnCreate(request.resource.data);
+          allow update: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidSleep(request.resource.data) &&
+                           areImmutableFieldsUnchanged(['createdAt']);
+          allow delete: if isOwnerOrBabyMember(userId, babyId);
+        }
+
+        // Crying logs (supports both 'cryings' used in app and 'crying')
+        match /cryings/{entryId} {
+          allow read: if isOwnerOrBabyMember(userId, babyId);
+          allow create: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidCrying(request.resource.data) &&
+                           isValidCreatedAtOnCreate(request.resource.data);
+          allow update: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidCrying(request.resource.data) &&
+                           areImmutableFieldsUnchanged(['createdAt']);
+          allow delete: if isOwnerOrBabyMember(userId, babyId);
+        }
+
+        match /crying/{entryId} {
+          allow read: if isOwnerOrBabyMember(userId, babyId);
+          allow create: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidCrying(request.resource.data) &&
+                           isValidCreatedAtOnCreate(request.resource.data);
+          allow update: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidCrying(request.resource.data) &&
+                           areImmutableFieldsUnchanged(['createdAt']);
+          allow delete: if isOwnerOrBabyMember(userId, babyId);
+        }
+
+        // Growth measurements
+        match /growth/{entryId} {
+          allow read: if isOwnerOrBabyMember(userId, babyId);
+          allow create: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidGrowth(request.resource.data) &&
+                           isValidCreatedAtOnCreate(request.resource.data);
+          allow update: if isOwnerOrBabyMember(userId, babyId) &&
+                           isValidGrowth(request.resource.data) &&
+                           areImmutableFieldsUnchanged(['createdAt']);
+          allow delete: if isOwnerOrBabyMember(userId, babyId);
+        }
+      }
+    }
+
+    // 5. Co-parent invite codes (single-doc get only; listing is strictly denied)
+    match /invites/{code} {
+      allow get: if isAuthenticated();
+      allow list: if false;
+      allow create: if isAuthenticated() &&
+                       code.matches("^[A-Za-z0-9]{6}$") &&
+                       isValidInvite(request.resource.data) &&
+                       request.resource.data.ownerUid == request.auth.uid &&
+                       exists(/databases/$(database)/documents/users/$(request.auth.uid)/babies/$(request.resource.data.babyId));
+      allow update: if false;
+      allow delete: if isAuthenticated();
+    }
+
+    // Default deny for all other paths
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

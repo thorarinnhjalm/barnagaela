@@ -11,7 +11,7 @@ export default function CryingTracker() {
   const tr = t.tracker;
   const c = tr.crying;
   const { activeBabyId } = useActiveBaby();
-  const { entries, add, remove } = useSubcollection(activeBabyId, 'cryings', 'startTime');
+  const { entries, error, add, remove } = useSubcollection(activeBabyId, 'cryings', 'startTime');
 
   const [duration, setDuration] = useState(10);
   const [helped, setHelped] = useState([]);
@@ -25,66 +25,103 @@ export default function CryingTracker() {
 
   const handleLog = async () => {
     setBusy(true);
-    await add({
-      startTime: new Date().toISOString(),
-      durationMin: duration,
-      helped,
-      ...(helpedOther ? { helpedOther } : {}),
-      ...(notes ? { notes } : {}),
-    });
-    setHelped([]);
-    setHelpedOther('');
-    setNotes('');
-    setDuration(10);
-    setBusy(false);
+    try {
+      await add({
+        startTime: new Date().toISOString(),
+        durationMin: duration,
+        helped,
+        ...(helpedOther ? { helpedOther } : {}),
+        ...(notes ? { notes } : {}),
+      });
+      setHelped([]);
+      setHelpedOther('');
+      setNotes('');
+      setDuration(10);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <div>
+    <div style={{ fontFamily: 'var(--font-sans)' }}>
       <h3 style={headingStyle}>{c.title}</h3>
+
+      {error && (
+        <div style={errorBannerStyle}>{error.message || t.auth?.error}</div>
+      )}
 
       <div style={{ marginBottom: 16 }}>
         <label style={labelStyle}>{c.duration}</label>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button onClick={() => setDuration(d => Math.max(5, d - 5))} style={stepperBtn}>−</button>
-          <span style={{ minWidth: 40, textAlign: 'center', fontSize: '1.2rem', fontWeight: 600, color: 'var(--brown)' }}>{duration}</span>
-          <button onClick={() => setDuration(d => d + 5)} style={stepperBtn}>+</button>
-          <span style={{ fontSize: '0.85rem', color: 'var(--brown-light)' }}>min</span>
+          <button type="button" onClick={() => setDuration(d => Math.max(5, d - 5))} style={stepperBtn}>−</button>
+          <span className="tabular-nums" style={{ minWidth: 40, textAlign: 'center', fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)' }}>{duration}</span>
+          <button type="button" onClick={() => setDuration(d => d + 5)} style={stepperBtn}>+</button>
+          <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>min</span>
         </div>
       </div>
 
       <div style={{ marginBottom: 16 }}>
         <label style={labelStyle}>{c.whatHelped}</label>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {HELP_OPTIONS.map(key => (
-            <button key={key} onClick={() => toggleHelp(key)} style={{
-              padding: '8px 14px', borderRadius: 999,
-              border: helped.includes(key) ? '2px solid var(--sage)' : '1px solid var(--sage-light)',
-              background: helped.includes(key) ? 'var(--sage-light)' : 'white',
-              color: 'var(--brown)', fontSize: '0.85rem', fontWeight: 500, cursor: 'pointer',
-              transition: 'all 0.15s',
-            }}>{c.helped[key]}</button>
-          ))}
+          {HELP_OPTIONS.map(key => {
+            const active = helped.includes(key);
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => toggleHelp(key)}
+                style={{
+                  padding: '8px 14px',
+                  borderRadius: 999,
+                  border: active ? '2px solid var(--accent-primary)' : '1px solid var(--border)',
+                  background: active ? 'var(--accent-soft)' : 'var(--bg-secondary)',
+                  color: active ? 'var(--accent-primary)' : 'var(--text-primary)',
+                  fontSize: '0.85rem',
+                  fontWeight: active ? 600 : 500,
+                  fontFamily: 'var(--font-sans)',
+                  cursor: 'pointer',
+                  transition: 'background-color 160ms var(--ease-out), border-color 160ms var(--ease-out)',
+                }}
+              >
+                {c.helped[key]}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <input value={helpedOther} onChange={e => setHelpedOther(e.target.value)} placeholder={c.otherLabel}
-        style={{ ...inputStyle, width: '100%', marginBottom: 10, boxSizing: 'border-box' }} />
+      <input
+        value={helpedOther}
+        onChange={e => setHelpedOther(e.target.value)}
+        placeholder={c.otherLabel}
+        style={{ ...inputStyle, width: '100%', marginBottom: 10 }}
+      />
 
-      <input value={notes} onChange={e => setNotes(e.target.value)} placeholder={tr.notesPlaceholder}
-        style={{ ...inputStyle, width: '100%', marginBottom: 12, boxSizing: 'border-box' }} />
+      <input
+        value={notes}
+        onChange={e => setNotes(e.target.value)}
+        placeholder={tr.notesPlaceholder}
+        style={{ ...inputStyle, width: '100%', marginBottom: 12 }}
+      />
 
-      <button onClick={handleLog} disabled={busy} style={logBtn}>
+      <button
+        type="button"
+        onClick={handleLog}
+        disabled={busy}
+        className="lulla-btn-primary"
+        style={{ ...logBtn, opacity: busy ? 0.6 : 1 }}
+      >
         {busy ? tr.logging : tr.log}
       </button>
 
-      <Link to="/app/gratur" style={{ display: 'block', marginTop: 12, color: 'var(--sage)', fontSize: '0.9rem', fontWeight: 500 }}>
+      <Link to="/app/gratur" style={{ display: 'inline-block', marginTop: 12, color: 'var(--accent-primary)', fontSize: '0.9rem', fontWeight: 600, textDecoration: 'none' }}>
         {c.seeGuide}
       </Link>
 
       <h4 style={{ ...labelStyle, marginTop: 24, marginBottom: 10 }}>{tr.entries}</h4>
       {entries.length === 0 ? (
-        <p style={{ color: 'var(--brown-light)', fontSize: '0.9rem' }}>{tr.noEntries}</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{tr.noEntries}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {entries.map(e => {
@@ -93,21 +130,36 @@ export default function CryingTracker() {
             const time = d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
             const date = d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
             return (
-              <div key={e.id} style={{ background: 'var(--bg-secondary)', borderRadius: 12, padding: '10px 14px', border: '1px solid var(--sage-light)', display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div key={e.id} style={{
+                background: 'var(--bg-secondary)',
+                borderRadius: 'var(--radius-md)',
+                padding: '10px 14px',
+                border: '1px solid var(--border)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+              }}>
                 <div style={{ flex: 1 }}>
-                  <span style={{ fontSize: '0.82rem', color: 'var(--brown-light)' }}>{date} {time}</span>
-                  <span style={{ marginLeft: 8, fontSize: '0.85rem', fontWeight: 600, color: 'var(--brown)' }}>{e.durationMin} min</span>
+                  <span className="tabular-nums" style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{date} {time}</span>
+                  <span className="tabular-nums" style={{ marginLeft: 8, fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>{e.durationMin} min</span>
                   {e.helped?.length > 0 && (
-                    <div style={{ marginTop: 4, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                    <div style={{ marginTop: 6, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       {e.helped.map(h => (
-                        <span key={h} style={{ fontSize: '0.75rem', background: 'var(--peach-light)', padding: '2px 8px', borderRadius: 999, color: 'var(--brown)' }}>
+                        <span key={h} style={{
+                          fontSize: '0.75rem',
+                          background: 'var(--warm-soft)',
+                          border: '1px solid var(--border)',
+                          padding: '2px 8px',
+                          borderRadius: 999,
+                          color: 'var(--text-primary)',
+                        }}>
                           {c.helped[h] || h}
                         </span>
                       ))}
                     </div>
                   )}
                 </div>
-                <button onClick={() => remove(e.id)} style={deleteBtn}><Trash2 size={14} /></button>
+                <button type="button" onClick={() => remove(e.id)} style={deleteBtn} aria-label="Delete"><Trash2 size={14} /></button>
               </div>
             );
           })}
@@ -117,9 +169,10 @@ export default function CryingTracker() {
   );
 }
 
-const headingStyle = { fontSize: '1.15rem', color: 'var(--brown)', marginBottom: 16, fontFamily: "'DM Serif Display', serif" };
-const labelStyle = { display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--brown-light)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' };
-const inputStyle = { padding: '10px 12px', borderRadius: 10, border: '1px solid var(--sage-light)', fontSize: '0.92rem', fontFamily: "'DM Sans', sans-serif", outline: 'none' };
-const stepperBtn = { width: 40, height: 40, borderRadius: 12, border: '1px solid var(--sage-light)', background: 'var(--bg-secondary)', fontSize: '1.2rem', cursor: 'pointer', color: 'var(--brown)' };
-const logBtn = { width: '100%', padding: '14px', borderRadius: 14, border: 'none', background: 'var(--sage)', color: 'var(--btn-text)', fontWeight: 600, fontSize: '1rem', cursor: 'pointer' };
-const deleteBtn = { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brown-light)', padding: 4 };
+const headingStyle = { fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16, fontFamily: 'var(--font-sans)' };
+const labelStyle = { display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' };
+const inputStyle = { padding: '10px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', background: 'var(--bg-secondary)', color: 'var(--text-primary)', fontSize: '0.92rem', fontFamily: 'var(--font-sans)' };
+const stepperBtn = { width: 40, height: 40, borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', background: 'var(--bg-secondary)', fontSize: '1.2rem', cursor: 'pointer', color: 'var(--text-primary)', fontFamily: 'var(--font-sans)' };
+const logBtn = { width: '100%', padding: '13px 16px', borderRadius: 'var(--radius-md)', fontSize: '0.95rem' };
+const deleteBtn = { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', padding: 4 };
+const errorBannerStyle = { marginBottom: 14, padding: '10px 14px', borderRadius: 'var(--radius-md)', background: 'var(--warm-soft)', border: '1px solid var(--border)', color: 'var(--warm-accent)', fontSize: '0.85rem' };

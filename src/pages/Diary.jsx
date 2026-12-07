@@ -93,9 +93,10 @@ export default function Diary() {
   ];
 
   const inputStyle = {
-    width: '100%', background: 'var(--cream)', border: '1px solid var(--sage-light)',
-    borderRadius: '10px', padding: '0.65rem 0.9rem', fontFamily: "'DM Sans', sans-serif",
-    fontSize: '0.93rem', color: 'var(--brown)', outline: 'none', transition: 'border-color 0.15s',
+    width: '100%', background: 'var(--bg-primary)', border: '1px solid var(--border)',
+    borderRadius: '10px', padding: '0.65rem 0.9rem', fontFamily: 'var(--font-sans)',
+    fontSize: 'var(--text-body)', color: 'var(--text-primary)', outline: 'none',
+    transition: 'border-color 150ms var(--ease-out)',
   };
 
   const subtitle = user

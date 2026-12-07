@@ -1,0 +1,943 @@
+// de Bono Six Thinking Hats — Parenting Courses for Lúlla
+// Refined muted dot colors designed for both Daylight and Sleep-Safe Night Mode
+
+export const HATS = [
+  { id: 'white',  dotLight: '#8E99A8', dotDark: '#A8A298' },
+  { id: 'red',    dotLight: '#B85A4A', dotDark: '#D98070' },
+  { id: 'black',  dotLight: '#2A3342', dotDark: '#6C7380' },
+  { id: 'yellow', dotLight: '#C4912A', dotDark: '#D9B15F' },
+  { id: 'green',  dotLight: '#3B7A57', dotDark: '#6FA886' },
+  { id: 'blue',   dotLight: '#1E4E68', dotDark: '#7EA8C2' },
+];
+
+export const COURSES_DATA = {
+  is: {
+    pageTitle: 'Námskeið',
+    pageIntro: 'Lærðu sama efnið frá sex ólíkum sjónarhornum. Veldu þann inngang sem hentar þér best núna eða farðu í gegnum alla sex hattana í röð.',
+    whyTitle: 'Af hverju eru námskeiðin sett fram sem sex hattar?',
+    whyBody: 'Foreldrar læra á ólíkan hátt og þurfa ólíka nálgun eftir stund og stað. Aðferðin er byggð á sex hugsunarhöttum Edward de Bono: hattarnir eru ekki fastar persónuleikategundir heldur sex mismunandi gleraugu sem þú getur sett á þig og tekið af þér. Þú getur valið þinn náttúrulega inngang hér að neðan og öll námskeið opnast þá sjálfkrafa á þeim hatti fyrst.',
+    preferredHatLabel: 'Veldu þinn inngangshatt (öll námskeið opnast á honum):',
+    preferredHatSelected: 'Valinn inngangur',
+    backToList: 'Öll námskeið',
+    hatsCompleted: 'hattar kláraðir',
+    openCourse: 'Opna námskeið',
+    continueCourse: 'Halda áfram',
+    completedBadge: 'Lokið',
+    markDone: 'Merkja þennan hatt sem lesinn',
+    markedDone: 'Hattur merktur lesinn',
+    prevHat: 'Fyrri hattur',
+    nextHat: 'Næsti hattur',
+    keyPointsTitle: 'Lykilatriði',
+    reflectionTitle: 'Stutt umhugsun',
+    bluePlanTitle: 'Þitt næsta skref',
+    bluePlanPlaceholder: 'Skrifaðu eitt lítið, raunhæft skref sem þú vilt prófa í dag eða í kvöld…',
+    bluePlanSaved: 'Vistað á tækinu þínu',
+    hatMeta: {
+      white:  { name: 'Hvíti',  role: 'Staðreyndir og líffræði' },
+      red:    { name: 'Rauði',  role: 'Tilfinningar og innsæi' },
+      black:  { name: 'Svarti', role: 'Öryggi og varúð' },
+      yellow: { name: 'Guli',   role: 'Það sem virkar' },
+      green:  { name: 'Græni',  role: 'Skapandi lausnir' },
+      blue:   { name: 'Blái',   role: 'Yfirsýn og einfalt plan' },
+    },
+    courses: [
+      {
+        id: 'svefn-0-6',
+        title: 'Svefn og næturvakanir 0–6 mánaða',
+        summary: 'Skildu svefnlotur ungbarna, vökuglugga og hvernig þið skapið rólegri nætur án pressu.',
+        duration: '10 mín',
+        ageRange: '0–6 mán',
+        hats: {
+          white: {
+            heading: 'Hvað segja staðreyndirnar um svefn ungbarna?',
+            body: 'Nýburar fæðast án dægursveiflu og þekkja ekki muninn á degi og nóttu fyrr en kringum 8 til 12 vikna aldur. Svefnlotur ungbarna eru stuttar (oft 40 til 50 mínútur) og stór hluti svefnsins er léttur svefn sem verndar barnið og styður við hratt heilaþroskaskeið.',
+            points: [
+              'Vökugluggi 0–3 mán er oft aðeins 45 til 60 mínútur í senn.',
+              'Vökugluggi 3–6 mán lengist smám saman í 1,5 til 2 klukkustundir.',
+              'Næturvakanir fyrstu mánuðina eru líffræðilega eðlilegar vegna næringarþarfar og stuttra svefnlota.',
+            ],
+            reflection: 'Hvaða vökutími virðist henta barninu þínu best áður en það verður pirrað?',
+          },
+          red: {
+            heading: 'Hvernig líður þér í svefnleysinu?',
+            body: 'Langvarandi svefnleysi hefur raunveruleg áhrif á skap, þolinmæði og sjálfstraust. Það er algengt að finna fyrir öfund gagnvart öðrum foreldrum, gremju klukkan 03:00 eða sektarkennd yfir að njóta ekki hverrar mínútu.',
+            points: [
+              'Þú mátt elska barnið þitt og hata samt að vakna í fimmta sinn á sömu nóttu.',
+              'Samanburður við börn sem „sofa alla nóttina“ hjálpar engum; svefnþörf og skapgerð er mismunandi.',
+              'Innsæi þitt skiptir máli: ef ákveðin svefnaðferð lætur þér líða illa þarftu ekki að nota hana.',
+            ],
+            reflection: 'Hvaða tilfinning kemur sterkast upp hjá þér þegar nóttin er erfið?',
+          },
+          black: {
+            heading: 'Öryggisatriði og algengar gryfjur',
+            body: 'Þegar þreyta er mikil er mikilvægast að öryggið sé alltaf einfalt og sjálfvirkt. Nokkrar einfaldar reglur draga verulega úr áhættu og koma í veg fyrir að kvöldin verði erfiðari en þau þurfa að vera.',
+            points: [
+              'Alltaf á bakið á stífa dýnu án kodda, lausra teppa og bangsa.',
+              'Forðastu að sofna með barnið í sófa eða hægindastól; leggðu það frekar í vöggu eða öruggt rúm.',
+              'Ofþreyta gerir svæfingu erfiðari: að halda barni vakandi lengur skilar sjaldnast lengri nætursvefni.',
+            ],
+            reflection: 'Er eitthvað í svefnumhverfinu í kvöld sem þú getur gert öruggara eða einfaldara?',
+          },
+          yellow: {
+            heading: 'Það sem er þegar að virka og batnar með tímanum',
+            body: 'Jafnvel þegar næturnar virðast óendanlegar er líkami barnsins stöðugt að þroskast. Melatónínframleiðsla eykst eftir þriðja mánuð og lengri svefnlotur koma smám saman.',
+            points: [
+              'Hver róleg kvöldstund byggir upp öryggi og traust sem barnið tekur með sér áfram.',
+              'Stuttar 15 mínútna rútínur skila árangri innan fárra daga, ekki þarf flókin kerfi.',
+              'Ein fjögurra klukkustunda samfelld svefnlota fyrir þig (með vaktaskiptum) endurstillir orkuna ótrúlega hratt.',
+            ],
+            reflection: 'Hvað hefur þegar róað barnið þitt á kvöldin, jafnvel þótt það sé bara lítið atriði?',
+          },
+          green: {
+            heading: 'Skapandi leiðir ef hefðbundna ráðið virkar ekki',
+            body: 'Engin ein aðferð passar öllum börnum. Ef rúm og vögguvísa ganga ekki upp skaltu prófa nýtt sjónarhorn án þess að líta á það sem mistök.',
+            points: [
+              'Prófaðu dagsbirtugöngutúr fyrir hádegi til að styrkja líkamsklukkuna.',
+              'Skiptu um umhverfi í 5 mínútur ef svæfingin er komin í hnút (kalt loft við glugga eða róleg ganga í burðarpoka).',
+              'Notaðu mjúkt hvítt suð í 2 metra fjarlægð og dempaða næturstillingu á símanum ef þú ert vakandi.',
+            ],
+            reflection: 'Hvaða eina nýja nálgun langar þig að prófa án pressu næstu þrjú kvöld?',
+          },
+          blue: {
+            heading: 'Setjum þetta saman í einfalt plan fyrir kvöldið',
+            body: 'Ekki reyna að breyta öllu í einu. Veldu eina litla breytingu sem þú ræður við í kvöld og gefðu henni 3 til 4 kvöld áður en þú metur hana.',
+            points: [
+              'Veldu 3 föst róleg skref fyrir svefn (t.d. náttföt, næring, stutt lag).',
+              'Fylgstu með fyrstu þreytumerkjum í síðasta vökuglugganum.',
+              'Ákveddu fyrirfram hver tekur fyrri og seinni vaktina ef þið eruð tvö.',
+            ],
+            reflection: 'Hvað er eina litla skrefið sem gerir kvöldið í kvöld léttara?',
+          },
+        },
+      },
+      {
+        id: 'gratur-oroi',
+        title: 'Grátur, kvöldórói og róun',
+        summary: 'Skildu merkingu grátsins, lærðu hagnýtar róunaraðferðir og byggðu upp þína eigin neyðaráætlun.',
+        duration: '8 mín',
+        ageRange: '0–12 mán',
+        hats: {
+          white: {
+            heading: 'Af hverju gráta ungbörn svona mikið?',
+            body: 'Grátur nær yfirleitt hámarki kringum 6 til 8 vikna aldur (oft kallað PURPLE-tímabilið) og minnkar svo greinilega kringum 3 til 4 mánuði. Hann er tjáningarmáti barnsins en ekki einkunnagjöf um foreldrahæfni.',
+            points: [
+              'Heilbrigð ungbörn geta grátið allt að 2 til 3 klukkustundir á dag á fyrstu mánuðunum.',
+              'Síðdegis og snemma kvölds safnast saman áreiti dagsins og þreyta í taugakerfinu.',
+              'Stundum er engin greinanleg orsök; barnið þarf einfaldlega örugga nærveru á meðan óróinn líður hjá.',
+            ],
+            reflection: 'Á hvaða tíma sólarhrings er gráturinn yfirleitt mestur hjá ykkur?',
+          },
+          red: {
+            heading: 'Líkamleg viðbrögð foreldris við gráti',
+            body: 'Grátur ungbarns er hannaður af náttúrunni til að kveikja á viðvörunarkerfi heilans hjá foreldrum. Púlsinn hækkar, axlir spennast og heilinn fer í streituástand á nokkrum sekúndum.',
+            points: [
+              'Ef þú finnur fyrir skyndilegri streitu, reiði eða örvæntingu er það líffræðilegt viðbragð, ekki bilun í þér.',
+              'Að setja í sig heyrnartól með rólegri tónlist á meðan þú heldur á grátandi barni getur lækkað streituna strax.',
+              'Barnið skynjar ró þína betur en orð þín.',
+            ],
+            reflection: 'Hvar í líkamanum finnur þú fyrst fyrir spennu þegar barnið grætur lengi?',
+          },
+          black: {
+            heading: 'Hvenær á að staldra við og leita hjálpar',
+            body: 'Tvær áhættur skipta mestu máli þegar grátur er mikill: heilsufarsmerki hjá barninu og örmögnun hjá foreldrinu. Báðar eiga rétt á skjótri aðstoð.',
+            points: [
+              'Hafðu strax samband við 1700 ef barn yngra en 3 mán fær hita (38,0 °C+), er slappt eða drekkur illa.',
+              'Ef þú finnur að þolinmæðin er á þrotum: leggðu barnið á bakið í öruggt rúm og farðu í annað herbergi í 5–10 mínútur.',
+              'Hristu aldrei barn. Að ganga út úr herberginu er alltaf örugga leiðin.',
+            ],
+            reflection: 'Hver er fyrsta manneskjan sem þú getur hringt í ef þú þarft 15 mínútna hlé?',
+          },
+          yellow: {
+            heading: 'Styrkurinn í því að vera til staðar',
+            body: 'Þú þarft ekki að geta slökkt á grátinum strax til að vera að hjálpa. Að halda á barninu í ró og öryggi kennir taugakerfi þess að það er ekki eitt í heiminum.',
+            points: [
+              'Hver vika sem líður færir barnið nær betri sjálfsstjórn og skýrari samskiptum (brosi og hjali).',
+              'Þú ert að læra á merkjamál barnsins þíns á hverjum degi, jafnvel þegar það finnst hægt.',
+              'Öndunaræfingin í Lúllu getur lækkað hjartslátt þinn á 60 sekúndum.',
+            ],
+            reflection: 'Hvaða litlu merki um nálægð og traust sérðu hjá barninu þegar ró er komin á?',
+          },
+          green: {
+            heading: 'Aðrar leiðir til að rjúfa gráturshringinn',
+            body: 'Þegar sömu róunaraðferðirnar hætta að virka dugar oft ein lítil skynjunarbreyting til að endurræsa athygli barnsins.',
+            points: [
+              'Vatn eða ferskt loft: stutt bað eða 2 mínútur úti á svölum (vel klædd) brýtur oft upp grátur.',
+              'Skipta um hendur: annar foreldri eða aðstandandi kemur með rólegri púls og nýja lykt.',
+              'Prófaðu taktfast „sjúúú“ hljóð nálægt eyra ásamt mjúkri hreyfingu.',
+            ],
+            reflection: 'Hvaða skynjunarbreytingu (loft, vatn, hljóð, burðarpoka) hefur þú ekki prófað enn?',
+          },
+          blue: {
+            heading: 'Þín stutta neyðaráætlun áður en álagið kemur',
+            body: 'Besta leiðin til að takast á við erfiðan grát er að ákveða viðbrögðin áður en stormurinn skellur á.',
+            points: [
+              '1. Grunnlisti: svengd, bleyja, hiti, þreyta.',
+              '2. Tvær róunaraðferðir í 5 mínútur hvor (hreyfing + hvítt suð).',
+              '3. Ef ekkert virkar og álagið eykst: barn í rúm, 60 sek öndun, hringja í stuðningsaðila eða 1700.',
+            ],
+            reflection: 'Skrifaðu niður hverja þú hringir í og hvað róar þig hraðast.',
+          },
+        },
+      },
+      {
+        id: 'fyrsta-faedan',
+        title: 'Fyrsta fasta fæðan án stress',
+        summary: 'Hvenær barnið er tilbúið, hvernig þið byrjið einfalt og hvernig má skapa jákvætt samband við mat.',
+        duration: '9 mín',
+        ageRange: '6–18 mán',
+        hats: {
+          white: {
+            heading: 'Hvað segja ráðleggingar um byrjun á fastri fæðu?',
+            body: 'Flest börn eru tilbúin fyrir fasta fæðu kringum 6 mánaða aldur. Fyrstu mánuðina er brjóstamjólk eða þurrmjólk samt áfram aðalnæringin á meðan barnið æfir munn- og kyngingarhreyfingar og kynnist járnríkri fæðu.',
+            points: [
+              'Tilbúinleikamerki: situr með litlum stuðningi, heldur höfði stöðugu og sýnir mat áhuga.',
+              'Járnríkur matur (járnbættur grautur, fiskur, kjöt, baunir, linsur) er mikilvægur frá 6 mán.',
+              'D-vítamíndropar halda áfram daglega.',
+            ],
+            reflection: 'Hvaða tilbúinleikamerki sérðu þegar hjá barninu þínu?',
+          },
+          red: {
+            heading: 'Ótti við svelgingu og pressa um magn',
+            body: 'Margir foreldrar kvíða fyrir fyrstu bitunum, hræðast að barnið svelgist á eða hafa áhyggjur þegar barnið borðar lítið einn daginn og mikið næsta dag.',
+            points: [
+              'Kúgunarviðbragð (gagging) er öryggisviðbragð líkamans og er ekki það sama og svelging.',
+              'Það er eðlilegt að barnið gretti sig fyrst; nýtt bragð krefst oft 10 til 15 smakkana.',
+              'Subbuskapur er hluti af náminu, ekki merki um að illa gangi.',
+            ],
+            reflection: 'Hvað veldur þér mestu hugarangri þegar þú hugsar um matartímana?',
+          },
+          black: {
+            heading: 'Matvæli og áferðir sem ber að forðast',
+            body: 'Með nokkrum skýrum öryggisreglum er hægt að slaka á við matarborðið og njóta þess að horfa á barnið kanna heiminn.',
+            points: [
+              'Ekkert hunang fyrir 12 mánaða aldur og engin kúamjólk sem drykkur fyrr en eftir 12 mán.',
+              'Skerðu kringlóttan mat (vínber, kirsuberjatómata, bláber) alltaf langsum í fjórðunga.',
+              'Forðastu harðan, stökkan mat eins og hráar gulrætur og heilar hnetur; barnið á alltaf að sitja upprétt undir eftirliti.',
+            ],
+            reflection: 'Ertu með skýra mynd af því hvernig maturinn á að vera skorinn og matreiddur?',
+          },
+          yellow: {
+            heading: 'Gleðin við matarborðið og góðar venjur',
+            body: 'Sameiginlegir matartímar eru ein besta leiðin fyrir barn til að læra mál, félagsfærni og mataræði. Barnið lærir mest af því að horfa á þig borða.',
+            points: [
+              'Barnið þarf ekki sérstakan barnamat lengi; fljótlega getur það borðað sama mat og fjölskyldan með litlu salti.',
+              'Hver smakkskammtur þjálfar fínhreyfingar og forvitni.',
+              'Ábyrgðarskipting léttir álaginu: þú velur hvað er í boði og hvenær, barnið ræður hvort og hversu mikið það borðar.',
+            ],
+            reflection: 'Hvaða uppáhalds fjölskyldumat er auðvelt að aðlaga fyrir barnið?',
+          },
+          green: {
+            heading: 'Blandaðu saman aðferðum eftir því sem hentar',
+            body: 'Þú þarft ekki að velja annaðhvort mauk eða fingramat (BLW). Flestar fjölskyldur blanda þessu frjálslega saman eftir degi og orku.',
+            points: [
+              'Bjóddu mjúkan skeiðamat (t.d. graut eða maukaðan fisk) og einn mjúkan fingrabita (t.d. gufusoðið brokkolí eða avókadó) í sömu máltíð.',
+              'Bættu við mildum kryddum (kanil, kardimommum, timían, hvítlauk) án salts til að auka fjölbreytni.',
+              'Prófaðu að leyfa barninu að halda á eigin skeið á meðan þú gefur með annarri.',
+            ],
+            reflection: 'Hvaða tvö einföld hráefni áttu í eldhúsinu sem væri gaman að prófa í vikunni?',
+          },
+          blue: {
+            heading: 'Einföld áætlun fyrir fyrstu vikuna',
+            body: 'Byrjaðu rólega með einni smakkstund á dag þegar barnið er vakandi, úthvílt og ekki of svangt.',
+            points: [
+              'Veldu 3 einföld hráefni fyrir vikuna (t.d. sætkartöflu, hafragraut með járni og avókadó).',
+              'Gefa mjólk á undan fyrstu mánuðina svo barnið sé ekki pirrað af svengd.',
+              'Hafðu matartímann stuttan og skemmtilegan (10–15 mínútur duga vel í byrjun).',
+            ],
+            reflection: 'Hvaða þrjú hráefni viltu byrja á?',
+          },
+        },
+      },
+      {
+        id: 'hiti-veikindi',
+        title: 'Hiti og fyrstu veikindin',
+        summary: 'Hvernig á að meta líðan veiks barns með ró, hvenær á að gefa vökva og hvenær skal hringja í 1700.',
+        duration: '8 mín',
+        ageRange: '0–24 mán',
+        hats: {
+          white: {
+            heading: 'Hvað er hiti og hvers vegna kemur hann?',
+            body: 'Hiti (38,0 °C eða hærri) er ekki sjúkdómur heldur eðlilegt varnarviðbragð ónæmiskerfisins sem hægir á veirum og bakteríum. Flestar pestir fyrstu tvö árin eru veirusýkingar sem ganga yfir á nokkrum dögum.',
+            points: [
+              'Mæling í endaþarmi er nákvæmust hjá ungbörnum.',
+              'Almenn líðan (vökvaneysla, augnsamband, viðbrögð) segir meira en talan ein og sér.',
+              'Sýklalyf virka ekki á kvef eða venjulegar veirusýkingar.',
+            ],
+            reflection: 'Ertu með góðan hitamæli og saltvatnsdropa tilbúna heima áður en fyrsta kvefið kemur?',
+          },
+          red: {
+            heading: 'Órói og áhyggjur þegar barnið verður veikt',
+            body: 'Þegar lítið barn er heitt, slappt og grætur klukkan þrjú um nótt er fullkomlega eðlilegt að finna fyrir kvíða og óöryggi. Þú þarft ekki að vera læknir til að vera öruggur stuðningur.',
+            points: [
+              'Það er alltaf í lagi að hringja í 1700 bara til að fá róandi fagmat.',
+              'Foreldrainnsæi skiptir máli: ef þér finnst eitthvað „ekki rétt“, leitaðu mats.',
+              'Það má setja allt annað á bið á meðan barnið jafnar sig.',
+            ],
+            reflection: 'Hvað gefur þér mesta ró þegar barnið þitt er lasið?',
+          },
+          black: {
+            heading: 'Rauðu flöggin sem allir foreldrar þurfa að þekkja',
+            body: 'Að kunna nokkur skýr viðvörunarmerki tekur burt stærsta hluta óvissunnar.',
+            points: [
+              'Barn yngra en 3 mánaða með 38,0 °C hita eða hærri: alltaf tafarlaust samband við 1700 eða bráðamóttöku barna.',
+              'Öndunarerfiðleikar, sljóleiki, bláleitar varir eða útbrot sem hverfa ekki við glaspróf: hringdu strax í 112.',
+              'Engin blaut bleyja í 8 klukkustundir bendir til vökvaskorts.',
+            ],
+            reflection: 'Eru 1700 og 112 vistuð auðveldlega í símanum þínum?',
+          },
+          yellow: {
+            heading: 'Ónæmiskerfið er að vinna vinnuna sína',
+            body: 'Þótt veikindadagar séu lýjandi er ónæmiskerfi barnsins að byggja upp vernd fyrir framtíðina og langflest börn jafna sig hratt með hvíld, vökva og nálægð.',
+            points: [
+              'Nálægð þín, húð við húð og róleg rödd eru öflugasta verkjalyfið fyrir lítið barn.',
+              'Flestar veirupestir ná hámarki á 2. til 3. degi og fara svo batnandi.',
+              'Þú hefur aðgang að 24/7 hjúkrunarfræðingum í síma 1700 á Íslandi.',
+            ],
+            reflection: 'Hvað róar barnið þitt best þegar það er lasið?',
+          },
+          green: {
+            heading: 'Smá ráð sem gera veikindadaga léttari',
+            body: 'Þegar barnið vill ekki borða eða drekka venjulega þarf stundum smá hugmyndaflug.',
+            points: [
+              'Bjóddu örlitla sopa oft með skeið eða sprautu (eða frosinn ávaxtapinna fyrir eldri en 12 mán) til að koma vökva niður.',
+              'Saltvatnsdropar 5 mínútum fyrir gjöf losa stíflað nef svo barnið nái að sjúga.',
+              'Hafðu létt föt og svalt svefnherbergi í stað þykkra teppa.',
+            ],
+            reflection: 'Hvaða vökva tekur barnið þitt helst þegar matarlystin er lítil?',
+          },
+          blue: {
+            heading: 'Einföld gátlistaaðferð þegar barnið fær hita',
+            body: 'Þegar hiti mælist skaltu fara rólega í gegnum fjögur skref í stað þess að gúggla í myrkrinu.',
+            points: [
+              '1. Athugaðu aldur (undir 3 mán = strax 1700) og öndun/viðbrögð.',
+              '2. Skráðu tíma, hitastig og síðustu blautu bleyju í dagbókina.',
+              '3. Forgangsraðaðu vökva, léttum fatnaði og ró.',
+              '4. Ef vafi leikur á skammti lyfja eða líðan: hringdu í 1700.',
+            ],
+            reflection: 'Hvað viltu eiga til í litla veikindakassanum heima?',
+          },
+        },
+      },
+    ],
+  },
+
+  en: {
+    pageTitle: 'Courses',
+    pageIntro: 'Explore the same topic from six distinct perspectives. Start with the angle that fits you best right now or move through all six hats in order.',
+    whyTitle: 'Why are courses structured as six hats?',
+    whyBody: 'Parents learn in different ways and need different support depending on the moment. Inspired by Edward de Bono’s Six Thinking Hats, the hats are not fixed personality types but six lenses you can put on and switch between anytime. Choose your preferred starting hat below and every course will open there first.',
+    preferredHatLabel: 'Choose your starting hat (all courses open here first):',
+    preferredHatSelected: 'Starting hat',
+    backToList: 'All courses',
+    hatsCompleted: 'hats completed',
+    openCourse: 'Open course',
+    continueCourse: 'Continue',
+    completedBadge: 'Completed',
+    markDone: 'Mark this hat as read',
+    markedDone: 'Hat marked as read',
+    prevHat: 'Previous hat',
+    nextHat: 'Next hat',
+    keyPointsTitle: 'Key points',
+    reflectionTitle: 'Quick reflection',
+    bluePlanTitle: 'Your next step',
+    bluePlanPlaceholder: 'Write one small, realistic step you want to try today or tonight…',
+    bluePlanSaved: 'Saved on your device',
+    hatMeta: {
+      white:  { name: 'White',  role: 'Facts & biology' },
+      red:    { name: 'Red',    role: 'Feelings & intuition' },
+      black:  { name: 'Black',  role: 'Safety & caution' },
+      yellow: { name: 'Yellow', role: 'What works' },
+      green:  { name: 'Green',  role: 'Creative options' },
+      blue:   { name: 'Blue',   role: 'Overview & plan' },
+    },
+    courses: [
+      {
+        id: 'svefn-0-6',
+        title: 'Sleep and night wakings 0–6 months',
+        summary: 'Understand infant sleep cycles, wake windows, and how to build calmer nights without pressure.',
+        duration: '10 min',
+        ageRange: '0–6 mo',
+        hats: {
+          white: {
+            heading: 'What do the facts say about infant sleep?',
+            body: 'Newborns are born without a circadian rhythm and only start distinguishing day from night around 8 to 12 weeks. Infant sleep cycles are short (often 40 to 50 minutes) and include lots of active light sleep that supports rapid brain growth.',
+            points: [
+              'Wake windows at 0–3 months are often just 45 to 60 minutes.',
+              'At 3–6 months, wake windows gradually stretch to 1.5 to 2 hours.',
+              'Night wakings in the early months are biologically normal for feeding and short sleep cycles.',
+            ],
+            reflection: 'What wake window seems to fit your baby best before fussiness kicks in?',
+          },
+          red: {
+            heading: 'How are you actually feeling in the exhaustion?',
+            body: 'Ongoing sleep deprivation affects mood, patience, and confidence. Feeling envious of other parents, frustrated at 3 AM, or guilty for not enjoying every moment is completely common.',
+            points: [
+              'You can love your baby deeply and still dread waking up for the fifth time tonight.',
+              'Comparing with babies who "sleep through" helps nobody; temperament varies widely.',
+              'Your intuition counts: if a sleep method feels wrong to you, you do not have to use it.',
+            ],
+            reflection: 'Which feeling shows up strongest for you during a rough night?',
+          },
+          black: {
+            heading: 'Safety essentials and common traps',
+            body: 'When you are exhausted, safety needs to be simple and automatic. A few clear habits lower risk and keep evenings from getting harder than necessary.',
+            points: [
+              'Always back to sleep on a firm mattress with no pillows, loose blankets, or soft toys.',
+              'Avoid falling asleep with your baby on a sofa or armchair; transfer to a crib or safe surface.',
+              'Overtiredness makes settling harder: keeping a baby awake longer rarely produces longer night sleep.',
+            ],
+            reflection: 'Is there one thing in tonight’s sleep setup you can simplify or make safer?',
+          },
+          yellow: {
+            heading: 'What is already working and improving over time',
+            body: 'Even when nights feel endless, your baby’s biology is maturing every week. Melatonin production rises after three months and longer stretches gradually emerge.',
+            points: [
+              'Every calm evening builds trust and predictability.',
+              'Short 15-minute routines begin working within days; complex systems are not needed.',
+              'One unbroken 4-hour sleep block for you (via shifts) restores energy dramatically.',
+            ],
+            reflection: 'What small habit already helps your baby settle in the evening?',
+          },
+          green: {
+            heading: 'Creative alternatives when standard tips stall',
+            body: 'No single technique fits every baby. If crib and lullaby stall out, try a fresh angle without viewing it as failure.',
+            points: [
+              'Try a morning daylight walk before noon to anchor the circadian clock.',
+              'Reset the environment for 5 minutes if bedtime feels stuck (cool air by a window or slow carrier walk).',
+              'Use gentle white noise 2 meters away and Lúlla’s night mode if you are up in the dark.',
+            ],
+            reflection: 'What one new approach would you like to experiment with gently over the next three nights?',
+          },
+          blue: {
+            heading: 'Putting it into one simple plan for tonight',
+            body: 'Do not overhaul everything at once. Pick one small adjustment you can realistically try tonight and give it 3 to 4 evenings.',
+            points: [
+              'Choose 3 calm repeatable steps before bed (e.g. pajamas, feed, short song).',
+              'Watch for early sleepy cues during the final wake window.',
+              'Agree ahead of time on first and second shift if you have a partner.',
+            ],
+            reflection: 'What is the one small step that makes tonight lighter?',
+          },
+        },
+      },
+      {
+        id: 'gratur-oroi',
+        title: 'Crying, evening fussiness, and soothing',
+        summary: 'Understand why babies cry, practice calming tools, and build your own calm emergency plan.',
+        duration: '8 min',
+        ageRange: '0–12 mo',
+        hats: {
+          white: {
+            heading: 'Why do young babies cry so much?',
+            body: 'Crying typically peaks around 6 to 8 weeks and noticeably eases around 3 to 4 months. It is your baby’s communication tool, not a grade on your parenting.',
+            points: [
+              'Healthy newborns can cry 2 to 3 hours a day in the early months.',
+              'Late afternoon and evening bring accumulated stimulation and nervous-system fatigue.',
+              'Sometimes there is no fixable cause; your baby simply needs safe presence while the wave passes.',
+            ],
+            reflection: 'What time of day is crying usually most intense for you?',
+          },
+          red: {
+            heading: 'How a parent’s body reacts to crying',
+            body: 'A baby’s cry is evolutionarily wired to trigger a parent’s alarm system. Heart rate spikes, shoulders tense, and stress hormones surge within seconds.',
+            points: [
+              'Sudden stress, anger, or panic is a biological stress response, not a personal flaw.',
+              'Wearing headphones with calm music while holding a crying baby can lower your stress right away.',
+              'Your baby reads your steady breathing more than your words.',
+            ],
+            reflection: 'Where in your body do you first notice tension when crying lasts a long time?',
+          },
+          black: {
+            heading: 'When to pause and reach out for help',
+            body: 'Two risks matter most during intense crying: medical warning signs in your baby and exhaustion in you. Both deserve quick support.',
+            points: [
+              'Call 1700 right away if a baby under 3 months has a fever (38.0 °C+), seems limp, or feeds poorly.',
+              'If your patience hits zero, place your baby on their back in a safe crib and step out for 5–10 minutes.',
+              'Never shake a baby. Stepping out of the room is always the safe choice.',
+            ],
+            reflection: 'Who is the first person you can call if you need a 15-minute break?',
+          },
+          yellow: {
+            heading: 'The quiet value of simply staying present',
+            body: 'You do not have to silence every cry immediately to be helping. Holding your baby safely teaches their nervous system they are not alone.',
+            points: [
+              'Every week brings better self-regulation and clearer cues like smiles and cooing.',
+              'You are learning your baby’s unique language every single day.',
+              'Lúlla’s 60-second breathing tool measurably slows your heart rate.',
+            ],
+            reflection: 'What small signs of comfort and trust do you notice when calm returns?',
+          },
+          green: {
+            heading: 'Fresh ways to interrupt a crying loop',
+            body: 'When usual soothing stops working, a small sensory reset often breaks the cycle.',
+            points: [
+              'Water or fresh air: a warm bath or 2 minutes outside (dressed warmly) often resets a crying spell.',
+              'Switch arms: a second caregiver brings a calmer heart rate and fresh energy.',
+              'Try rhythmic "shhh" sound paired with gentle swaying.',
+            ],
+            reflection: 'Which sensory reset (air, water, sound, carrier) have you not tried yet?',
+          },
+          blue: {
+            heading: 'Your short plan before the hard moment arrives',
+            body: 'The best time to decide how to handle intense crying is before it starts.',
+            points: [
+              '1. Quick basics check: hunger, diaper, temperature, tiredness.',
+              '2. Two soothing tools for 5 minutes each (motion + white noise).',
+              '3. If tension rises: baby safe in crib, 60s breathing, call support or 1700.',
+            ],
+            reflection: 'Write down who you will call and what calms you fastest.',
+          },
+        },
+      },
+      {
+        id: 'fyrsta-faedan',
+        title: 'Starting solid foods without stress',
+        summary: 'Know when your baby is ready, start simply, and build a relaxed relationship with food.',
+        duration: '9 min',
+        ageRange: '6–18 mo',
+        hats: {
+          white: {
+            heading: 'What do guidelines say about starting solids?',
+            body: 'Most babies are ready around 6 months. Breastmilk or formula remains the main nutrition through the first year while your baby practices oral motor skills and explores iron-rich foods.',
+            points: [
+              'Readiness signs: sitting with minimal support, steady head control, and interest in food.',
+              'Iron-rich foods (iron-fortified porridge, fish, meat, legumes) matter from 6 months.',
+              'Continue daily vitamin D drops.',
+            ],
+            reflection: 'Which readiness signs are you already seeing?',
+          },
+          red: {
+            heading: 'Fear of choking and pressure over portions',
+            body: 'Many parents feel nervous about early bites or worry when intake swings wildly from day to day.',
+            points: [
+              'Gagging is a normal protective reflex, not choking.',
+              'Funny faces are normal; new flavors often take 10 to 15 tries.',
+              'Mess is part of learning, not a sign things are going wrong.',
+            ],
+            reflection: 'What brings up the most worry for you around mealtimes?',
+          },
+          black: {
+            heading: 'Foods and textures to avoid',
+            body: 'A few clear safety rules let you relax at the table and enjoy watching your baby explore.',
+            points: [
+              'No honey before 12 months and no cow’s milk as a main drink before 12 months.',
+              'Always quarter round foods (grapes, cherry tomatoes, blueberries) lengthwise.',
+              'Avoid hard crunchy foods like raw carrots and whole nuts; always seat upright under supervision.',
+            ],
+            reflection: 'Do you feel clear on how to prep and slice early foods safely?',
+          },
+          yellow: {
+            heading: 'Joy at the table and lasting habits',
+            body: 'Shared meals teach language, social skills, and curiosity. Your baby learns most simply by watching you eat.',
+            points: [
+              'Soon your baby can share low-salt versions of normal family meals.',
+              'Every taste practices fine motor skills and independence.',
+              'Division of responsibility removes pressure: you choose what and when, your child chooses how much.',
+            ],
+            reflection: 'Which favorite family meal is easiest to adapt for your baby?',
+          },
+          green: {
+            heading: 'Mix methods freely to fit your week',
+            body: 'You do not have to choose strictly between purees and baby-led weaning. Most families combine both effortlessly.',
+            points: [
+              'Offer a soft spoon food alongside one soft finger food (e.g. steamed broccoli or avocado).',
+              'Use gentle herbs and spices (cinnamon, thyme, garlic) without salt for variety.',
+              'Hand your baby a pre-loaded spoon while you offer bites with a second one.',
+            ],
+            reflection: 'Which two simple ingredients already in your kitchen would be fun to try this week?',
+          },
+          blue: {
+            heading: 'A simple plan for your first week',
+            body: 'Start gently with one tasting session a day when your baby is rested and not overly hungry.',
+            points: [
+              'Pick 3 simple foods for the week (e.g. sweet potato, iron-rich oats, avocado).',
+              'Offer milk first in the early months so hunger does not cause frustration.',
+              'Keep meals short and relaxed (10 to 15 minutes is plenty at first).',
+            ],
+            reflection: 'Which three foods do you want to start with?',
+          },
+        },
+      },
+      {
+        id: 'hiti-veikindi',
+        title: 'Fever and early illnesses',
+        summary: 'Assess a sick child calmly, prioritize fluids, and know clearly when to call 1700 or 112.',
+        duration: '8 min',
+        ageRange: '0–24 mo',
+        hats: {
+          white: {
+            heading: 'What is a fever and why does it happen?',
+            body: 'A fever (38.0 °C or higher) is a normal immune defense that slows viruses and bacteria. Most early illnesses are viral and resolve in a few days.',
+            points: [
+              'Rectal temperature is the most accurate measurement in young infants.',
+              'Overall behavior (drinking, eye contact, alertness) matters more than the number alone.',
+              'Antibiotics do not treat common colds or viral infections.',
+            ],
+            reflection: 'Do you have a reliable thermometer and saline drops ready at home?',
+          },
+          red: {
+            heading: 'Worry and uncertainty when your baby is sick',
+            body: 'Holding a feverish, uncomfortable baby at 3 AM naturally sparks anxiety. You do not need to be a doctor to provide calm care.',
+            points: [
+              'Calling 1700 simply for calm professional reassurance is always okay.',
+              'Trust your parental instinct: if something feels off, get it checked.',
+              'Everything else on your to-do list can wait while your baby recovers.',
+            ],
+            reflection: 'What helps you stay grounded when your child is unwell?',
+          },
+          black: {
+            heading: 'Red flags every parent should know',
+            body: 'Knowing a few clear warning signs removes most of the guesswork.',
+            points: [
+              'Under 3 months with 38.0 °C or higher: contact 1700 or pediatric emergency right away.',
+              'Labored breathing, lethargy, bluish lips, or a non-blanching glass-test rash: call 112 immediately.',
+              'No wet diaper for 8 hours points to dehydration.',
+            ],
+            reflection: 'Are 1700 and 112 easy to reach on your phone?',
+          },
+          yellow: {
+            heading: 'The immune system is doing its job',
+            body: 'Sick days are tiring, yet most viral bugs peak on day 2 to 3 and clear smoothly with rest, fluids, and cuddles.',
+            points: [
+              'Your closeness and calm voice are powerful comfort for a sick child.',
+              '24/7 nurses are available on Iceland’s 1700 helpline.',
+              'Every mild bug gradually strengthens your child’s immunity.',
+            ],
+            reflection: 'What comforts your child most when they feel under the weather?',
+          },
+          green: {
+            heading: 'Practical ideas that make sick days easier',
+            body: 'When appetite drops, small creative approaches help keep fluids steady.',
+            points: [
+              'Offer tiny frequent sips by spoon or syringe to stay ahead of dehydration.',
+              'Use saline drops 5 minutes before feeds to clear a stuffy nose.',
+              'Keep clothing light and the room cool rather than bundling heavily.',
+            ],
+            reflection: 'Which fluids does your child accept most easily when unwell?',
+          },
+          blue: {
+            heading: 'A calm four-step checklist when fever appears',
+            body: 'Follow four simple steps instead of anxious midnight searching.',
+            points: [
+              '1. Check age (under 3 mo = call 1700 immediately) and breathing/alertness.',
+              '2. Note time, temperature, and last wet diaper in Lúlla’s diary.',
+              '3. Focus on fluids, light clothing, and rest.',
+              '4. When unsure about dosing or symptoms, call 1700.',
+            ],
+            reflection: 'What essentials do you want in your home sick-day kit?',
+          },
+        },
+      },
+    ],
+  },
+
+  pl: {
+    pageTitle: 'Kursy',
+    pageIntro: 'Poznaj ten sam temat z sześciu różnych perspektyw. Zacznij od podejścia, które najbardziej Ci odpowiada teraz, albo przejdź wszystkie sześć kapeluszy po kolei.',
+    whyTitle: 'Dlaczego kursy mają formę sześciu kapeluszy?',
+    whyBody: 'Rodzice uczą się na różne sposoby i w różnych momentach potrzebują innego wsparcia. Metoda opiera się na Sześciu Kapeluszach Myślowych Edwarda de Bono: to nie sztywne typy osobowości, lecz sześć spojrzeń, między którymi możesz swobodnie się przełączać. Wybierz swój ulubiony kapelusz startowy poniżej, a każdy kurs otworzy się od niego.',
+    preferredHatLabel: 'Wybierz kapelusz startowy (każdy kurs otworzy się od niego):',
+    preferredHatSelected: 'Kapelusz startowy',
+    backToList: 'Wszystkie kursy',
+    hatsCompleted: 'kapeluszy ukończonych',
+    openCourse: 'Otwórz kurs',
+    continueCourse: 'Kontynuuj',
+    completedBadge: 'Ukończono',
+    markDone: 'Oznacz ten kapelusz jako przeczytany',
+    markedDone: 'Kapelusz oznaczony jako przeczytany',
+    prevHat: 'Poprzedni kapelusz',
+    nextHat: 'Następny kapelusz',
+    keyPointsTitle: 'Kluczowe punkty',
+    reflectionTitle: 'Krótka refleksja',
+    bluePlanTitle: 'Twój następny krok',
+    bluePlanPlaceholder: 'Zapisz jeden mały, realistyczny krok, który chcesz wypróbować dziś lub wieczorem…',
+    bluePlanSaved: 'Zapisano na Twoim urządzeniu',
+    hatMeta: {
+      white:  { name: 'Biały',    role: 'Fakty i biologia' },
+      red:    { name: 'Czerwony', role: 'Emocje i intuicja' },
+      black:  { name: 'Czarny',   role: 'Bezpieczeństwo' },
+      yellow: { name: 'Żółty',    role: 'Co działa' },
+      green:  { name: 'Zielony',  role: 'Kreatywne opcje' },
+      blue:   { name: 'Niebieski', role: 'Plan działania' },
+    },
+    courses: [
+      {
+        id: 'svefn-0-6',
+        title: 'Sen i nocne pobudki 0–6 miesięcy',
+        summary: 'Zrozum cykle snu niemowląt, okna aktywności i jak budować spokojniejsze noce bez presji.',
+        duration: '10 min',
+        ageRange: '0–6 mies.',
+        hats: {
+          white: {
+            heading: 'Co mówią fakty o śnie niemowląt?',
+            body: 'Noworodki nie mają jeszcze rytmu dobowego i odróżniają dzień od nocy dopiero około 8–12 tygodnia. Cykle snu są krótkie (40–50 minut) i wspierają szybki rozwój mózgu.',
+            points: [
+              'Okno aktywności w wieku 0–3 mies. to często zaledwie 45–60 minut.',
+              'W wieku 3–6 mies. wydłuża się stopniowo do 1,5–2 godzin.',
+              'Nocne pobudki w pierwszych miesiącach są biologicznie normalne.',
+            ],
+            reflection: 'Jaki czas czuwania najlepiej sprawdza się u Twojego dziecka przed zmęczeniem?',
+          },
+          red: {
+            heading: 'Jak naprawdę się czujesz przy braku snu?',
+            body: 'Przewlekły brak snu wpływa na nastrój, cierpliwość i pewność siebie. Frustracja o 3 w nocy czy poczucie winy są bardzo częste.',
+            points: [
+              'Możesz kochać swoje dziecko bezgranicznie i jednocześnie mieć dość piątej pobudki tej samej nocy.',
+              'Porównywanie z dziećmi „przesypiającymi całą noc” nikomu nie pomaga.',
+              'Twoja intuicja jest ważna: nie musisz stosować metody, z którą czujesz się źle.',
+            ],
+            reflection: 'Jakie uczucie pojawia się u Ciebie najsilniej podczas trudnej nocy?',
+          },
+          black: {
+            heading: 'Bezpieczeństwo i najczęstsze pułapki',
+            body: 'Przy dużym zmęczeniu zasady bezpieczeństwa muszą być proste i automatyczne.',
+            points: [
+              'Zawsze na plecach na twardym materacu, bez poduszek, luźnych kocyków i maskotek.',
+              'Unikaj zasypiania z dzieckiem na kanapie lub w fotelu; odłóż je do łóżeczka.',
+              'Przemęczenie utrudnia zasypianie: przetrzymywanie dziecka rzadko daje dłuższy sen w nocy.',
+            ],
+            reflection: 'Co jednego w dzisiejszych warunkach snu możesz uprościć lub uczynić bezpieczniejszym?',
+          },
+          yellow: {
+            heading: 'Co już działa i poprawia się z czasem',
+            body: 'Układ nerwowy dziecka dojrzewa każdego tygodnia. Produkcja melatoniny rośnie po trzecim miesiącu i stopniowo pojawiają się dłuższe odcinki snu.',
+            points: [
+              'Każdy spokojny wieczór buduje poczucie bezpieczeństwa.',
+              'Krótki 15-minutowy rytuał przynosi efekty już po kilku dniach.',
+              'Jeden nieprzerwany 4-godzinny blok snu dla rodzica (na zmiany) wyraźnie przywraca siły.',
+            ],
+            reflection: 'Jaki drobny nawyk już teraz pomaga Twojemu dziecku się wyciszyć?',
+          },
+          green: {
+            heading: 'Kreatywne opcje, gdy zwykłe rady nie działają',
+            body: 'Żadna pojedyncza metoda nie pasuje do każdego dziecka. Jeśli usypianie utknęło, spróbuj innego podejścia bez poczucia porażki.',
+            points: [
+              'Spróbuj porannego spaceru w świetle dziennym przed południem.',
+              'Zmień otoczenie na 5 minut (chłodne powietrze przy oknie lub spokojny spacer w chuście).',
+              'Użyj cichego białego szumu 2 metry od łóżeczka i trybu nocnego w Lúlli.',
+            ],
+            reflection: 'Jaką jedną nową rzecz chcesz delikatnie wypróbować przez kolejne trzy wieczory?',
+          },
+          blue: {
+            heading: 'Jeden prosty plan na dzisiejszy wieczór',
+            body: 'Nie zmieniaj wszystkiego naraz. Wybierz jedną małą zmianę i daj jej 3–4 wieczory.',
+            points: [
+              'Wybierz 3 spokojne, powtarzalne kroki przed snem (np. piżamka, karmienie, kołysanka).',
+              'Obserwuj pierwsze oznaki senności w ostatnim oknie aktywności.',
+              'Ustal z partnerem podział zmian przed nocą, jeśli to możliwe.',
+            ],
+            reflection: 'Jaki jeden mały krok sprawi, że dzisiejszy wieczór będzie łatwiejszy?',
+          },
+        },
+      },
+      {
+        id: 'gratur-oroi',
+        title: 'Płacz, wieczorny niepokój i ukojenie',
+        summary: 'Zrozum znaczenie płaczu, poznaj praktyczne sposoby ukojenia i przygotuj spokojny plan awaryjny.',
+        duration: '8 min',
+        ageRange: '0–12 mies.',
+        hats: {
+          white: {
+            heading: 'Dlaczego niemowlęta tyle płaczą?',
+            body: 'Płacz zwykle osiąga szczyt około 6–8 tygodnia i wyraźnie słabnie po 3–4 miesiącu. To język dziecka, a nie ocena rodzica.',
+            points: [
+              'Zdrowe niemowlęta mogą płakać 2–3 godziny dziennie w pierwszych miesiącach.',
+              'Wieczorem kumulują się bodźce z całego dnia i zmęczenie układu nerwowego.',
+              'Czasem nie ma jednej konkretnej przyczyny; dziecko potrzebuje bezpiecznej obecności.',
+            ],
+            reflection: 'O jakiej porze dnia płacz bywa u Was najsilniejszy?',
+          },
+          red: {
+            heading: 'Jak ciało rodzica reaguje na płacz',
+            body: 'Płacz niemowlęcia uruchamia naturalny alarm w mózgu rodzica. Tętno rośnie, a napięcie pojawia się w kilka sekund.',
+            points: [
+              'Nagły stres czy złość to reakcja biologiczna, nie Twoja wina.',
+              'Słuchawki ze spokojną muzyką podczas noszenia płaczącego dziecka potrafią szybko obniżyć napięcie.',
+              'Dziecko wyczuwa Twój spokojny oddech lepiej niż słowa.',
+            ],
+            reflection: 'Gdzie w ciele najszybciej czujesz napięcie, gdy płacz trwa długo?',
+          },
+          black: {
+            heading: 'Kiedy się zatrzymać i poprosić o pomoc',
+            body: 'Najważniejsze są dwa obszary: sygnały zdrowotne u dziecka i wyczerpanie rodzica.',
+            points: [
+              'Zadzwoń pod 1700, jeśli dziecko poniżej 3 mies. ma gorączkę (38,0 °C+), jest wiotkie lub słabo pije.',
+              'Gdy tracisz siły, odłóż dziecko na plecach w bezpiecznym łóżeczku i wyjdź na 5–10 minut.',
+              'Nigdy nie potrząsaj dzieckiem. Wyjście z pokoju jest zawsze bezpiecznym wyborem.',
+            ],
+            reflection: 'Do kogo możesz zadzwonić w pierwszej kolejności, gdy potrzebujesz 15 minut przerwy?',
+          },
+          yellow: {
+            heading: 'Siła spokojnej obecności',
+            body: 'Nie musisz natychmiast uciszyć każdego płaczu, żeby pomagać. Bezpieczne ramiona uczą dziecko, że nie jest samo.',
+            points: [
+              'Każdy tydzień przybliża dziecko do uśmiechów i łatwiejszej komunikacji.',
+              'Codziennie coraz lepiej rozumiesz sygnały swojego dziecka.',
+              '60-sekundowy oddech w Lúlli realnie uspokaja tętno.',
+            ],
+            reflection: 'Jakie drobne oznaki zaufania widzisz u dziecka, gdy wraca spokój?',
+          },
+          green: {
+            heading: 'Inne sposoby na przerwanie spirali płaczu',
+            body: 'Gdy dotychczasowe metody przestają działać, często pomaga drobna zmiana bodźców.',
+            points: [
+              'Woda lub świeże powietrze: krótka kąpiel albo 2 minuty na balkonie (ciepło ubrane).',
+              'Zmiana rąk: drugi opiekun wnosi spokojniejsze tętno.',
+              'Rytmiczne „szszsz” połączone z delikatnym kołysaniem.',
+            ],
+            reflection: 'Jakiej zmiany bodźców (powietrze, woda, dźwięk, chusta) jeszcze nie próbowałeś/aś?',
+          },
+          blue: {
+            heading: 'Krótki plan przed trudnym momentem',
+            body: 'Najłatwiej zdecydować o krokach awaryjnych zanim pojawi się napięcie.',
+            points: [
+              '1. Podstawy: głód, pielucha, temperatura, zmęczenie.',
+              '2. Dwie metody ukojenia po 5 minut (ruch + biały szum).',
+              '3. Gdy napięcie rośnie: dziecko bezpiecznie w łóżeczku, 60 s oddechu, telefon do bliskiej osoby lub 1700.',
+            ],
+            reflection: 'Zapisz, do kogo zadzwonisz i co najszybciej Cię uspokaja.',
+          },
+        },
+      },
+      {
+        id: 'fyrsta-faedan',
+        title: 'Pierwsze stałe posiłki bez stresu',
+        summary: 'Poznaj oznaki gotowości, zacznij prosto i buduj spokojną relację z jedzeniem.',
+        duration: '9 min',
+        ageRange: '6–18 mies.',
+        hats: {
+          white: {
+            heading: 'Co mówią zalecenia o rozszerzaniu diety?',
+            body: 'Większość dzieci jest gotowa około 6. miesiąca. Mleko pozostaje głównym pokarmem przez pierwszy rok, a stałe posiłki uczą nowych smaków i dostarczają żelaza.',
+            points: [
+              'Gotowość: siedzenie z niewielkim podparciem, stabilna głowa, zainteresowanie jedzeniem.',
+              'Produkty bogate w żelazo (kaszki, ryba, mięso, strączki) są ważne od 6. miesiąca.',
+              'Kontynuuj codzienną witaminę D.',
+            ],
+            reflection: 'Jakie oznaki gotowości widzisz już u swojego dziecka?',
+          },
+          red: {
+            heading: 'Obawa przed zakrztuszeniem i presja ilości',
+            body: 'Wielu rodziców denerwuje się pierwszymi kęsami lub martwi zmiennym apetytem dziecka.',
+            points: [
+              'Odruch wymiotny (gagging) to naturalny mechanizm obronny, nie zakrztuszenie.',
+              'Krzywienie się jest normalne; nowy smak często wymaga 10–15 prób.',
+              'Bałagan to część nauki, nie porażka.',
+            ],
+            reflection: 'Co budzi w Tobie najwięcej obaw wokół posiłków?',
+          },
+          black: {
+            heading: 'Czego unikać dla bezpieczeństwa',
+            body: 'Kilka prostych zasad pozwala spokojnie cieszyć się wspólnym jedzeniem.',
+            points: [
+              'Bez miodu przed 12. miesiącem i bez mleka krowiego jako głównego napoju przed rokiem.',
+              'Okrągłe produkty (winogrona, pomidorki, borówki) zawsze krój wzdłuż na ćwiartki.',
+              'Unikaj twardych produktów (surowa marchewka, całe orzechy); dziecko zawsze siedzi prosto pod opieką.',
+            ],
+            reflection: 'Czy czujesz się pewnie w kwestii bezpiecznego krojenia produktów?',
+          },
+          yellow: {
+            heading: 'Radość przy stole i dobre nawyki',
+            body: 'Wspólne posiłki uczą mowy i ciekawości. Dziecko uczy się najwięcej, obserwując Ciebie.',
+            points: [
+              'Szybko możesz podawać mało słone wersje rodzinnych posiłków.',
+              'Każda próba ćwiczy małą motorykę.',
+              'Podział ról zdejmuje presję: Ty decydujesz co i kiedy, dziecko ile zje.',
+            ],
+            reflection: 'Które rodzinne danie najłatwiej dostosować dla malucha?',
+          },
+          green: {
+            heading: 'Łącz metody tak, jak Wam wygodnie',
+            body: 'Nie musisz wybierać wyłącznie papek albo BLW. Większość rodzin swobodnie łączy oba podejścia.',
+            points: [
+              'Podaj miękkie danie łyżeczką i jeden miękki kawałek do rączki (np. brokuł lub awokado).',
+              'Dodawaj łagodne zioła i przyprawy bez soli.',
+              'Daj dziecku własną łyżeczkę do trzymania podczas karmienia.',
+            ],
+            reflection: 'Jakie dwa proste składniki z kuchni warto wypróbować w tym tygodniu?',
+          },
+          blue: {
+            heading: 'Prosty plan na pierwszy tydzień',
+            body: 'Zacznij spokojnie od jednej próby dziennie, gdy dziecko jest wypoczęte.',
+            points: [
+              'Wybierz 3 proste składniki na tydzień (np. batat, kaszkę z żelazem, awokado).',
+              'W pierwszych miesiącach najpierw podaj mleko, aby uniknąć złości z głodu.',
+              'Krótkie posiłki (10–15 minut) w zupełności wystarczą na start.',
+            ],
+            reflection: 'Od jakich trzech składników chcesz zacząć?',
+          },
+        },
+      },
+      {
+        id: 'hiti-veikindi',
+        title: 'Gorączka i pierwsze infekcje',
+        summary: 'Spokojna ocena chorego dziecka, nawodnienie i jasne zasady, kiedy dzwonić pod 1700 lub 112.',
+        duration: '8 min',
+        ageRange: '0–24 mies.',
+        hats: {
+          white: {
+            heading: 'Czym jest gorączka i dlaczego się pojawia?',
+            body: 'Gorączka (38,0 °C lub wyżej) to naturalna reakcja obronna układu odpornościowego. Większość wczesnych infekcji ma podłoże wirusowe i mija w kilka dni.',
+            points: [
+              'Pomiar doodbytniczy jest najdokładniejszy u niemowląt.',
+              'Ogólne zachowanie dziecka jest ważniejsze niż sama liczba.',
+              'Antybiotyki nie działają na zwykłe przeziębienia ani wirusy.',
+            ],
+            reflection: 'Czy masz w domu sprawdzony termometr i sól fizjologiczną?',
+          },
+          red: {
+            heading: 'Niepokój, gdy maluch choruje',
+            body: 'Trzymanie rozpalonego dziecka o 3 w nocy naturalnie budzi lęk. Nie musisz być lekarzem, aby zapewnić spokojną opiekę.',
+            points: [
+              'Zawsze możesz zadzwonić pod 1700, aby spokojnie skonsultować objawy.',
+              'Ufaj swojej intuicji: jeśli coś Cię niepokoi, poproś o ocenę.',
+              'Wszystkie inne obowiązki mogą poczekać.',
+            ],
+            reflection: 'Co daje Ci największy spokój, gdy dziecko jest chore?',
+          },
+          black: {
+            heading: 'Sygnały alarmowe, które warto znać',
+            body: 'Znajomość kilku jasnych zasad zdejmuje większość niepewności.',
+            points: [
+              'Poniżej 3 mies. z gorączką 38,0 °C+: natychmiast dzwoń pod 1700 lub na ostry dyżur.',
+              'Trudności w oddychaniu, apatia, sine usta lub wysypka nieznikająca pod szklanką: dzwoń pod 112.',
+              'Brak mokrej pieluchy przez 8 godzin może oznaczać odwodnienie.',
+            ],
+            reflection: 'Czy numery 1700 i 112 masz łatwo dostępne w telefonie?',
+          },
+          yellow: {
+            heading: 'Układ odpornościowy wykonuje swoją pracę',
+            body: 'Większość infekcji wirusowych osiąga szczyt po 2–3 dniach i ustępuje dzięki odpoczynkowi, płynom i bliskości.',
+            points: [
+              'Twoja obecność i spokojny głos działają niezwykle kojąco.',
+              'W Islandii pielęgniarki pod 1700 dyżurują całą dobę.',
+              'Każda łagodna infekcja wzmacnia odporność dziecka.',
+            ],
+            reflection: 'Co najlepiej koi Twoje dziecko w trakcie choroby?',
+          },
+          green: {
+            heading: 'Proste pomysły na łatwiejsze dni choroby',
+            body: 'Gdy apetyt spada, drobne patenty pomagają utrzymać nawodnienie.',
+            points: [
+              'Podawaj malutkie łyki często łyżeczką lub strzykawką.',
+              'Krople soli fizjologicznej 5 minut przed karmieniem odtykają nos.',
+              'Ubierz dziecko lekko w chłodniejszym pokoju.',
+            ],
+            reflection: 'Jakie płyny Twoje dziecko przyjmuje najchętniej podczas choroby?',
+          },
+          blue: {
+            heading: 'Prosta checklista 4 kroków przy gorączce',
+            body: 'Zamiast stresującego przeszukiwania internetu w nocy, przejdź spokojnie 4 kroki.',
+            points: [
+              '1. Sprawdź wiek (poniżej 3 mies. = od razu 1700) oraz oddech i reakcje.',
+              '2. Zapisz godzinę, temperaturę i ostatnią mokrą pieluchę w dzienniku.',
+              '3. Skup się na płynach, lekkim ubraniu i odpoczynku.',
+              '4. W razie wątpliwości co do leków lub objawów dzwoń pod 1700.',
+            ],
+            reflection: 'Co chcesz mieć przygotowane w domowej apteczce dla dziecka?',
+          },
+        },
+      },
+    ],
+  },
+};

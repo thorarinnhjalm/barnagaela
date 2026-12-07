@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Moon, BookOpen, Leaf, BookMarked, Heart, Wind, Activity, Baby, Settings } from 'lucide-react';
+import { LayoutGrid, Moon, BookOpen, Leaf, BookMarked, Heart, Wind, Activity, Baby, Settings, GraduationCap, Thermometer, ShieldCheck, CalendarCheck, Volume2, Compass } from 'lucide-react';
+import MiniSoundBar from '../components/MiniSoundBar';
 import { collection, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/firestore';
 import { updateProfile } from 'firebase/auth';
 import { db } from '../data/firebase';
@@ -8,21 +9,26 @@ import { useI18n } from '../data/i18n';
 import { useAuth } from '../data/AuthContext';
 import { useBabies } from '../data/useTrackerData';
 
-function NavItem({ to, label, icon }) {
+function NavItem({ to, label, icon, end = false }) {
   return (
     <NavLink
       to={to}
+      end={end}
       style={({ isActive }) => ({
-        display: 'flex', alignItems: 'center', gap: '0.7rem',
-        padding: '0.7rem 1rem', borderRadius: 14, textDecoration: 'none',
-        fontFamily: "'DM Sans', sans-serif", fontSize: '0.93rem',
-        fontWeight: isActive ? 500 : 400,
-        color: isActive ? 'var(--brown)' : 'var(--brown-light)',
-        background: isActive ? 'var(--cream-2)' : 'transparent',
-        transition: 'background 0.15s, color 0.15s',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '0.7rem',
+        padding: '0.62rem 0.9rem',
+        borderRadius: '10px',
+        textDecoration: 'none',
+        fontSize: 'var(--text-sm)',
+        fontWeight: isActive ? 600 : 500,
+        color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+        background: isActive ? 'var(--bg-subtle)' : 'transparent',
+        transition: 'background-color 150ms var(--ease-out), color 150ms var(--ease-out)',
       })}
     >
-      {icon}
+      <span style={{ display: 'flex', color: 'var(--accent-primary)' }}>{icon}</span>
       {label}
     </NavLink>
   );
@@ -62,17 +68,20 @@ function OnboardingOverlay() {
     <div style={{
       position: 'fixed', inset: 0, zIndex: 100,
       background: 'var(--nav-bg)',
-      backdropFilter: 'blur(8px)',
+      backdropFilter: 'blur(10px)',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       padding: '1.5rem',
     }}>
-      <div style={{ maxWidth: 420, width: '100%', background: 'var(--bg-secondary)', borderRadius: 24, padding: '2rem 1.75rem', border: '1px solid var(--sage-light)', textAlign: 'center' }}>
-        <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>👶</div>
-        <h2 style={{ fontSize: '1.4rem', color: 'var(--brown)', marginBottom: 8 }}>{ob.title}</h2>
-        <p style={{ color: 'var(--brown-light)', fontSize: '0.9rem', marginBottom: 24, lineHeight: 1.5 }}>
+      <div style={{
+        maxWidth: 420, width: '100%', background: 'var(--bg-secondary)',
+        borderRadius: 'var(--radius-xl)', padding: '2rem 1.75rem',
+        border: '1px solid var(--border)',
+      }}>
+        <h2 style={{ fontSize: 'var(--text-heading)', color: 'var(--text-primary)', marginBottom: 8 }}>{ob.title}</h2>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)', marginBottom: 20, lineHeight: 1.55 }}>
           {needsParentName ? ob.body : ob.bodyBabyOnly}
         </p>
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12, textAlign: 'left' }}>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {needsParentName && (
             <div>
               <label style={labelStyle}>{ob.parentNameLabel}</label>
@@ -101,12 +110,16 @@ function OnboardingOverlay() {
             <label style={labelStyle}>{bp.dobLabel}</label>
             <input type="date" value={dob} onChange={e => setDob(e.target.value)} style={inputStyle} />
           </div>
-          <button type="submit" disabled={busy || !name.trim()} style={{
-            marginTop: 4, padding: '13px', borderRadius: 12, border: 'none',
-            background: 'var(--sage)', color: 'var(--btn-text)', fontWeight: 600,
-            fontSize: '0.95rem', cursor: busy || !name.trim() ? 'not-allowed' : 'pointer',
-            opacity: busy || !name.trim() ? 0.6 : 1, fontFamily: "'DM Sans', sans-serif",
-          }}>
+          <button
+            type="submit"
+            disabled={busy || !babyName.trim()}
+            className="lulla-btn-primary"
+            style={{
+              marginTop: 6, width: '100%', borderRadius: '12px',
+              opacity: busy || !babyName.trim() ? 0.55 : 1,
+              cursor: busy || !babyName.trim() ? 'not-allowed' : 'pointer',
+            }}
+          >
             {busy ? bp.saving : bp.save}
           </button>
         </form>
@@ -116,14 +129,23 @@ function OnboardingOverlay() {
 }
 
 const labelStyle = {
-  display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--brown)',
-  marginBottom: 4, fontFamily: "'DM Sans', sans-serif",
-  textTransform: 'uppercase', letterSpacing: '0.06em',
+  display: 'block',
+  fontSize: 'var(--text-sm)',
+  fontWeight: 600,
+  color: 'var(--text-primary)',
+  marginBottom: 6,
 };
 
 const inputStyle = {
-  width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid var(--sage-light)',
-  fontSize: '0.92rem', fontFamily: "'DM Sans', sans-serif", outline: 'none', boxSizing: 'border-box',
+  width: '100%',
+  padding: '0.65rem 0.9rem',
+  borderRadius: '10px',
+  border: '1px solid var(--border)',
+  background: 'var(--bg-primary)',
+  color: 'var(--text-primary)',
+  fontSize: 'var(--text-body)',
+  outline: 'none',
+  boxSizing: 'border-box',
 };
 
 export default function AppShell() {
@@ -132,117 +154,137 @@ export default function AppShell() {
   const { babies, loading: babiesLoading } = useBabies();
 
   const GUIDE_ITEMS = [
-    { to: '/app/gratur',   label: t.sidebar.crying,    icon: <Moon size={18} /> },
-    { to: '/app/svefn',    label: t.sidebar.sleep,     icon: <BookOpen size={18} /> },
-    { to: '/app/faeding',  label: t.sidebar.feeding,   icon: <Leaf size={18} /> },
+    { to: '/app',         label: t.sidebar.overview || t.nav.overview, icon: <LayoutGrid size={17} />, end: true },
+    { to: '/app/gratur',  label: t.sidebar.crying,   icon: <Moon size={17} /> },
+    { to: '/app/svefn',   label: t.sidebar.sleep,    icon: <BookOpen size={17} /> },
+    { to: '/app/faeding',  label: t.sidebar.feeding,  icon: <Leaf size={17} /> },
+    { to: '/app/veikindi', label: t.sidebar.illness,  icon: <Thermometer size={17} /> },
+    { to: '/app/oryggi',   label: t.sidebar.safety,   icon: <ShieldCheck size={17} /> },
+    { to: '/app/skodanir', label: t.sidebar.checkups, icon: <CalendarCheck size={17} /> },
+    { to: '/app/island',   label: t.sidebar.iceland,  icon: <Compass size={17} /> },
+    { to: '/app/namskeid', label: t.sidebar.courses,  icon: <GraduationCap size={17} /> },
   ];
 
   const TRACKER_ITEMS = [
-    { to: '/app/maelar/faeding', label: t.tracker.tabs.feeding, icon: <Leaf size={18} /> },
-    { to: '/app/maelar/svefn',   label: t.tracker.tabs.sleep,   icon: <Moon size={18} /> },
-    { to: '/app/maelar/gratur',  label: t.tracker.tabs.crying,  icon: <Activity size={18} /> },
-    { to: '/app/maelar/voxtur',  label: t.tracker.tabs.growth,  icon: <Baby size={18} /> },
-    { to: '/app/maelar/mynstur', label: t.tracker.tabs.patterns, icon: <Activity size={18} /> },
+    { to: '/app/maelar/faeding', label: t.tracker.tabs.feeding,  icon: <Leaf size={17} /> },
+    { to: '/app/maelar/svefn',   label: t.tracker.tabs.sleep,    icon: <Moon size={17} /> },
+    { to: '/app/maelar/gratur',  label: t.tracker.tabs.crying,   icon: <Activity size={17} /> },
+    { to: '/app/maelar/voxtur',  label: t.tracker.tabs.growth,   icon: <Baby size={17} /> },
+    { to: '/app/maelar/mynstur', label: t.tracker.tabs.patterns, icon: <Activity size={17} /> },
   ];
 
   const OTHER_ITEMS = [
-    { to: '/app/anda',     label: t.sidebar.breathing, icon: <Wind size={18} /> },
-    { to: '/app/dagbok',   label: t.sidebar.diary,     icon: <BookMarked size={18} /> },
-    { to: '/app/sjalfsum', label: t.sidebar.selfCare,  icon: <Heart size={18} /> },
+    { to: '/app/hljod',    label: t.sidebar.sounds,    icon: <Volume2 size={17} /> },
+    { to: '/app/anda',     label: t.sidebar.breathing, icon: <Wind size={17} /> },
+    { to: '/app/dagbok',   label: t.sidebar.diary,     icon: <BookMarked size={17} /> },
+    { to: '/app/sjalfsum', label: t.sidebar.selfCare,  icon: <Heart size={17} /> },
   ];
 
   const MOBILE_NAV = [
-    { to: '/app',                 label: t.sidebar.heading,    icon: <BookOpen size={20} /> },
-    { to: '/app/maelar/faeding',  label: t.tracker.title,      icon: <Activity size={20} /> },
-    { to: '/app/anda',            label: t.sidebar.breathing,  icon: <Wind size={20} /> },
-    { to: '/app/dagbok',          label: t.sidebar.diary,      icon: <BookMarked size={20} /> },
-    { to: '/app/sjalfsum',        label: t.sidebar.selfCare,   icon: <Heart size={20} /> },
+    { to: '/app',                label: t.sidebar.overview || t.sidebar.heading, icon: <LayoutGrid size={19} />, end: true },
+    { to: '/app/hljod',          label: t.sidebar.sounds,    icon: <Volume2 size={19} /> },
+    { to: '/app/namskeid',       label: t.sidebar.courses,   icon: <GraduationCap size={19} /> },
+    { to: '/app/anda',           label: t.sidebar.breathing, icon: <Wind size={19} /> },
+    { to: '/app/maelar/faeding', label: t.tracker.title,     icon: <Activity size={19} /> },
   ];
 
   return (
-    <div style={{ display: 'flex', flex: 1, minHeight: 'calc(100vh - 64px)' }}>
+    <div style={{ display: 'flex', flex: 1, minHeight: 'calc(100svh - 64px)' }}>
       {user && !babiesLoading && babies.length === 0 && <OnboardingOverlay />}
+
       <aside className="desktop-sidebar" style={{
-        width: 240, flexShrink: 0, borderRight: '1px solid var(--brown-faint)',
-        padding: '2rem 1rem', background: 'var(--cream)',
-        position: 'sticky', top: 64, height: 'calc(100vh - 64px)',
-        overflowY: 'auto', display: 'none',
+        width: 244,
+        flexShrink: 0,
+        borderRight: '1px solid var(--border)',
+        padding: '1.75rem 1rem',
+        background: 'var(--bg-secondary)',
+        position: 'sticky',
+        top: 64,
+        height: 'calc(100svh - 64px)',
+        overflowY: 'auto',
+        display: 'none',
       }}>
         <p style={sectionLabel}>{t.sidebar.heading}</p>
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', marginBottom: '1.5rem' }}>
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', marginBottom: '1.5rem' }}>
           {GUIDE_ITEMS.map(item => <NavItem key={item.to} {...item} />)}
+        </nav>
+
+        <p style={sectionLabel}>{t.overview?.quickToolsTitle || t.landing.featuresTitle}</p>
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', marginBottom: '1.5rem' }}>
+          {OTHER_ITEMS.map(item => <NavItem key={item.to} {...item} />)}
         </nav>
 
         {user && (
           <>
             <p style={sectionLabel}>{t.tracker.title}</p>
-            <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', marginBottom: '1.5rem' }}>
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', marginBottom: '1.5rem' }}>
               {TRACKER_ITEMS.map(item => <NavItem key={item.to} {...item} />)}
             </nav>
+
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
+              <NavItem to="/app/barn" label={t.babyProfile.title} icon={<Baby size={17} />} />
+              <NavItem to="/app/reikningur" label={t.account.title} icon={<Settings size={17} />} />
+            </nav>
           </>
-        )}
-
-        <p style={sectionLabel}>&nbsp;</p>
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-          {OTHER_ITEMS.map(item => <NavItem key={item.to} {...item} />)}
-        </nav>
-
-        {user && (
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--brown-faint)' }}>
-            <NavItem to="/app/barn" label={t.babyProfile.title} icon={<Baby size={18} />} />
-            <NavItem to="/app/reikningur" label={t.account.title} icon={<Settings size={18} />} />
-          </nav>
         )}
       </aside>
 
       <main style={{ flex: 1, minWidth: 0 }}>
-        <div className="fade-in"><Outlet /></div>
+        <Outlet />
       </main>
 
-      <nav className="mobile-bottom-nav" style={{
-        position: 'fixed', bottom: 0, left: 0, right: 0,
+      <MiniSoundBar />
+
+      <nav className="mobile-bottom-nav" aria-label="Flýtivalmynd" style={{
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
         background: 'var(--nav-bg)',
-        backdropFilter: 'blur(20px) saturate(160%)',
-        WebkitBackdropFilter: 'blur(20px) saturate(160%)',
-        borderTop: '1px solid var(--brown-faint)',
+        backdropFilter: 'blur(18px) saturate(140%)',
+        WebkitBackdropFilter: 'blur(18px) saturate(140%)',
+        borderTop: '1px solid var(--border)',
         display: 'none',
-        padding: '0.4rem 0.2rem calc(0.4rem + env(safe-area-inset-bottom, 0))',
+        padding: '0.45rem 0.25rem calc(0.45rem + env(safe-area-inset-bottom, 0))',
         zIndex: 40,
       }}>
-        {MOBILE_NAV.map(({ to, label, icon }) => {
-          // If the item is the main overview (/app), it should be active for /app and /app/gratur, /app/svefn, /app/faeding
-          const isGuideLink = to === '/app';
-          return (
-            <NavLink key={to} to={to} end={!isGuideLink}
-              className={({ isActive }) => isGuideLink ? "guide-nav-link" : (isActive ? "active" : "")}
-              style={({ isActive }) => ({
-                display: 'flex', flexDirection: 'column', alignItems: 'center',
-                gap: '0.2rem', padding: '0.45rem 0.3rem', textDecoration: 'none',
-                color: isActive ? 'var(--sage-deep)' : 'var(--brown-light)',
-                fontFamily: "'DM Sans', sans-serif", fontSize: '0.66rem',
-                flex: 1, transition: 'color 0.15s',
-              })}
-            >{icon}{label}</NavLink>
-          );
-        })}
+        {MOBILE_NAV.map(({ to, label, icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            style={({ isActive }) => ({
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '0.22rem',
+              padding: '0.35rem 0.25rem',
+              textDecoration: 'none',
+              color: isActive ? 'var(--accent-primary)' : 'var(--text-secondary)',
+              fontSize: '0.75rem',
+              fontWeight: isActive ? 600 : 500,
+              flex: 1,
+              transition: 'color 150ms var(--ease-out)',
+            })}
+          >
+            {icon}
+            <span>{label}</span>
+          </NavLink>
+        ))}
       </nav>
 
       <style>{`
-        @media (min-width: 760px) { .desktop-sidebar { display: block !important; } }
-        @media (max-width: 759px) { .mobile-bottom-nav { display: flex !important; } main { padding-bottom: 80px; } }
-        /* Special active state for the Guide tab */
-        .mobile-bottom-nav a.guide-nav-link.active,
-        .mobile-bottom-nav a.guide-nav-link[aria-current="page"] {
-          color: var(--sage-deep) !important;
-        }
+        @media (min-width: 820px) { .desktop-sidebar { display: block !important; } }
+        @media (max-width: 819px) { .mobile-bottom-nav { display: flex !important; } main { padding-bottom: 84px; } }
       `}</style>
     </div>
   );
 }
 
 const sectionLabel = {
-  fontSize: '0.7rem', fontWeight: 600, color: 'var(--brown-light)',
-  textTransform: 'uppercase', letterSpacing: '0.12em',
-  padding: '0 0.5rem', marginBottom: '0.75rem',
-  fontFamily: "'DM Sans', sans-serif",
+  fontSize: '0.8125rem',
+  fontWeight: 600,
+  color: 'var(--text-secondary)',
+  padding: '0 0.9rem',
+  marginBottom: '0.45rem',
 };

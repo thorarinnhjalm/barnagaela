@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Cloud, User, LogOut, Moon, Sun, Monitor, Menu, X } from 'lucide-react';
+import { User, LogOut, Moon, Sun, Menu, X } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useI18n } from '../data/i18n';
 import { useAuth, signOut } from '../data/AuthContext';
@@ -11,15 +11,26 @@ export default function Nav() {
   const { pathname } = useLocation();
   const { t, lang, setLang, locales } = useI18n();
   const { user, loading } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
   const isApp = pathname.startsWith('/app');
+  const isLanding = pathname === '/';
   const navigate = useNavigate();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef(null);
 
   useEffect(() => {
-    const close = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMobileMenuOpen(false); };
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const close = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMobileMenuOpen(false);
+    };
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
   }, []);
@@ -29,72 +40,173 @@ export default function Nav() {
     setLang(locales[(idx + 1) % locales.length]);
   }
 
-  const ThemeBtn = () => (
-    <button onClick={toggleTheme} style={{
-      background: 'var(--cream-2, #efeeeb)', border: '1px solid var(--brown-faint, #d1c4bf)',
-      borderRadius: '8px', padding: '0.35rem 0.6rem', cursor: 'pointer',
-      color: 'var(--brown)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      transition: 'background 0.15s'
-    }}
-      onMouseEnter={e => (e.currentTarget.style.background = 'var(--sage-light)')}
-      onMouseLeave={e => (e.currentTarget.style.background = 'var(--cream-2, #efeeeb)')}
-      title="Skema / Theme"
-    >
-      {theme === 'dark' ? <Moon size={15} /> : theme === 'light' ? <Sun size={15} /> : <Monitor size={15} />}
-    </button>
-  );
+  const nightLabel = isDark
+    ? (t.nav?.dayMode || 'Dagstilling')
+    : (t.nav?.nightMode || 'Næturstilling');
 
   return (
     <>
       <style>{`
-        .nav-desktop-items { display: flex; align-items: center; gap: 0.75rem; }
-        .nav-mobile-toggle { display: none; }
-        @media (max-width: 760px) {
-          .nav-desktop-items .hide-on-mobile { display: none !important; }
-          .nav-mobile-toggle { display: flex; align-items: center; justify-content: center; background: none; border: none; padding: 6px; cursor: pointer; color: var(--brown); }
+        .lulla-nav {
+          top: 0;
+          left: 0;
+          right: 0;
+          z-index: 60;
+          padding: 0 clamp(1rem, 3vw, 2rem);
+          transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+        }
+        .lulla-nav-inner {
+          max-width: 1180px;
+          margin: 0 auto;
+          height: 64px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+        .nav-desktop-links {
+          display: flex;
+          align-items: center;
+          gap: 1.5rem;
+        }
+        .nav-desktop-actions {
+          display: flex;
+          align-items: center;
+          gap: 0.6rem;
+        }
+        .nav-mobile-toggle {
+          display: none;
+        }
+        .night-toggle-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          padding: 0.42rem 0.78rem;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--bg-secondary);
+          color: var(--text-primary);
+          font-size: var(--text-sm);
+          font-weight: 500;
+          cursor: pointer;
+          transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+        }
+        .night-toggle-btn:hover {
+          background: var(--bg-subtle);
+          border-color: var(--accent-primary);
+        }
+        @media (max-width: 820px) {
+          .nav-desktop-links,
+          .hide-on-mobile {
+            display: none !important;
+          }
+          .night-toggle-label {
+            display: none;
+          }
+          .night-toggle-btn {
+            padding: 0.45rem 0.55rem;
+          }
+          .nav-mobile-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            padding: 6px;
+            cursor: pointer;
+            color: var(--text-primary);
+          }
         }
       `}</style>
 
-      <nav style={{
-        background: 'var(--nav-bg)', borderBottom: '1px solid var(--sage-light)',
-        padding: '0 1.5rem', position: 'sticky', top: 0, zIndex: 60,
-        backdropFilter: 'blur(8px)', transition: 'background-color 0.4s ease'
-      }}>
-        <div style={{ maxWidth: '1100px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '64px' }}>
-          <Link to="/" onClick={() => setMobileMenuOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}>
-            <span style={{ width: '32px', height: '32px', background: 'var(--sage)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Cloud size={16} color="var(--bg-primary)" fill="var(--bg-primary)" />
+      <header
+        className="lulla-nav"
+        style={{
+          position: isLanding ? 'fixed' : 'sticky',
+          background: isLanding && !scrolled ? 'transparent' : 'var(--nav-bg)',
+          borderBottom: isLanding && !scrolled ? '1px solid transparent' : '1px solid var(--border)',
+          backdropFilter: isLanding && !scrolled ? 'none' : 'blur(16px) saturate(140%)',
+          WebkitBackdropFilter: isLanding && !scrolled ? 'none' : 'blur(16px) saturate(140%)',
+        }}
+      >
+        <div className="lulla-nav-inner">
+          <Link
+            to="/"
+            onClick={() => setMobileMenuOpen(false)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.55rem',
+              textDecoration: 'none',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <span
+              style={{
+                fontWeight: 800,
+                fontSize: '1.35rem',
+                letterSpacing: '-0.04em',
+                lineHeight: 1,
+              }}
+            >
+              Lúlla
             </span>
-            <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: '700', fontSize: '1.15rem', color: 'var(--brown)' }}>Lúlla</span>
           </Link>
 
-          <div className="nav-desktop-items">
-            <ThemeBtn />
-            
-            <button className="hide-on-mobile" onClick={cycleLang} style={{
-              background: 'var(--cream-2, #F1ECE2)', border: '1px solid var(--brown-faint, #E5DDD0)',
-              borderRadius: '8px', padding: '0.35rem 0.6rem', cursor: 'pointer',
-              fontSize: '0.78rem', fontWeight: 600, color: 'var(--brown)',
-              fontFamily: "'Inter', sans-serif", letterSpacing: '0.04em', transition: 'background 0.15s',
-            }}
-              onMouseEnter={e => (e.currentTarget.style.background = 'var(--sage-light)')}
-              onMouseLeave={e => (e.currentTarget.style.background = 'var(--cream-2, #F1ECE2)')}
+          {!isApp && (
+            <nav className="nav-desktop-links" aria-label="Aðalvalmynd">
+              <Link to="/app/gratur" style={navLinkStyle}>{t.sidebar.crying}</Link>
+              <Link to="/app/svefn" style={navLinkStyle}>{t.sidebar.sleep}</Link>
+              <Link to="/app/faeding" style={navLinkStyle}>{t.sidebar.feeding}</Link>
+              <Link to="/app/namskeid" style={navLinkStyle}>{t.sidebar.courses}</Link>
+              <Link to="/app/anda" style={navLinkStyle}>{t.sidebar.breathing}</Link>
+            </nav>
+          )}
+
+          <div className="nav-desktop-actions">
+            <button
+              type="button"
+              className="night-toggle-btn"
+              onClick={toggleTheme}
+              aria-pressed={isDark}
+              aria-label={nightLabel}
+              title={nightLabel}
+            >
+              {isDark ? <Sun size={16} color="var(--accent-primary)" /> : <Moon size={16} color="var(--accent-primary)" />}
+              <span className="night-toggle-label">{nightLabel}</span>
+            </button>
+
+            <button
+              type="button"
+              className="hide-on-mobile"
+              onClick={cycleLang}
+              style={{
+                background: 'transparent',
+                border: '1px solid var(--border)',
+                borderRadius: '999px',
+                padding: '0.42rem 0.7rem',
+                cursor: 'pointer',
+                fontSize: 'var(--text-sm)',
+                fontWeight: 600,
+                color: 'var(--text-secondary)',
+                transition: 'border-color 160ms var(--ease-out), color 160ms var(--ease-out)',
+              }}
               title={t.langLabel}
-            >{LANG_FLAGS[lang]}</button>
+            >
+              {LANG_FLAGS[lang]}
+            </button>
 
             <div className="hide-on-mobile">
-              {!isApp && (
-                <Link to="/app" style={{
-                  background: 'var(--sage)', color: 'var(--btn-text)', padding: '0.5rem 1.2rem',
-                  borderRadius: '999px', textDecoration: 'none', fontSize: '0.9rem',
-                  fontWeight: 500, fontFamily: "'Inter', sans-serif", transition: 'opacity 0.2s',
-                }}
-                  onMouseEnter={e => (e.currentTarget.style.opacity = '0.88')}
-                  onMouseLeave={e => (e.currentTarget.style.opacity = '1')}
-                >{t.nav.openGuide}</Link>
-              )}
-              {isApp && (
-                <Link to="/" style={{ color: 'var(--brown-light)', textDecoration: 'none', fontSize: '0.9rem', fontFamily: "'Inter', sans-serif", fontWeight: 500 }}>
+              {!isApp ? (
+                <Link
+                  to="/app"
+                  className="lulla-btn-primary"
+                  style={{ padding: '0.48rem 1.15rem', fontSize: 'var(--text-sm)' }}
+                >
+                  {t.nav.openGuide}
+                </Link>
+              ) : (
+                <Link to="/" style={navLinkStyle}>
                   {t.nav.home}
                 </Link>
               )}
@@ -104,71 +216,106 @@ export default function Nav() {
               {!loading && <UserButton user={user} t={t} />}
             </div>
 
-            <button className="nav-mobile-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            <button
+              type="button"
+              className="nav-mobile-toggle"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-expanded={mobileMenuOpen}
+              aria-label="Valmynd"
+            >
+              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
-      </nav>
+      </header>
 
-      {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div ref={menuRef} style={{
-          position: 'fixed', top: '64px', left: 0, right: 0,
-          background: 'var(--bg-secondary)', borderBottom: '1px solid var(--sage-light)',
-          padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.1)', zIndex: 55,
-          fontFamily: "'Inter', sans-serif"
-        }}>
-          <button onClick={cycleLang} style={{
-            background: 'var(--cream-2)', border: '1px solid var(--brown-faint)',
-            borderRadius: '8px', padding: '0.75rem', cursor: 'pointer',
-            fontSize: '0.9rem', fontWeight: 600, color: 'var(--brown)',
-            textAlign: 'center', width: '100%'
-          }}>
-            Vefmál / Language: {LANG_FLAGS[lang]}
+        <div
+          ref={menuRef}
+          style={{
+            position: 'fixed',
+            top: '64px',
+            left: 0,
+            right: 0,
+            background: 'var(--bg-secondary)',
+            borderBottom: '1px solid var(--border)',
+            padding: '1.25rem 1.5rem 1.5rem',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.75rem',
+            boxShadow: '0 16px 36px rgba(0, 0, 0, 0.14)',
+            zIndex: 55,
+          }}
+        >
+          <button
+            type="button"
+            onClick={toggleTheme}
+            style={{
+              ...mobileItemStyle,
+              justifyContent: 'space-between',
+            }}
+          >
+            <span>{nightLabel}</span>
+            {isDark ? <Sun size={18} color="var(--accent-primary)" /> : <Moon size={18} color="var(--accent-primary)" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={cycleLang}
+            style={{
+              ...mobileItemStyle,
+              justifyContent: 'space-between',
+            }}
+          >
+            <span>Tungumál / Language</span>
+            <strong>{LANG_FLAGS[lang]}</strong>
           </button>
 
           {!isApp ? (
-            <Link to="/app" onClick={() => setMobileMenuOpen(false)} style={{
-              background: 'var(--sage)', color: 'var(--btn-text)', padding: '0.75rem',
-              borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem',
-              fontWeight: 600, textAlign: 'center', width: '100%'
-            }}>
+            <Link
+              to="/app"
+              onClick={() => setMobileMenuOpen(false)}
+              className="lulla-btn-primary"
+              style={{ width: '100%', padding: '0.8rem 1rem', borderRadius: '12px' }}
+            >
               {t.nav.openGuide}
             </Link>
           ) : (
-            <Link to="/" onClick={() => setMobileMenuOpen(false)} style={{
-              background: 'var(--cream-2)', color: 'var(--brown)', padding: '0.75rem',
-              borderRadius: '8px', textDecoration: 'none', fontSize: '0.95rem',
-              fontWeight: 600, textAlign: 'center', width: '100%', border: '1px solid var(--brown-faint)'
-            }}>
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              style={{ ...mobileItemStyle, justifyContent: 'center', textDecoration: 'none' }}
+            >
               {t.nav.home}
             </Link>
           )}
 
-          <div style={{ height: 1, background: 'var(--sage-light)', margin: '0.5rem 0' }}></div>
+          <div style={{ height: 1, background: 'var(--border)', margin: '0.25rem 0' }} />
 
           {!user ? (
-            <button onClick={() => { setMobileMenuOpen(false); navigate('/app/maelar'); }} style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0.75rem',
-              borderRadius: 8, border: '1px solid var(--sage-light)', background: 'transparent',
-              cursor: 'pointer', fontSize: '0.95rem', fontWeight: 600, color: 'var(--brown)'
-            }}>
-              <User size={18} /> {t.auth.signIn}
+            <button
+              type="button"
+              onClick={() => { setMobileMenuOpen(false); navigate('/app/maelar'); }}
+              style={{ ...mobileItemStyle, justifyContent: 'center' }}
+            >
+              <User size={16} /> {t.auth.signIn}
             </button>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <div style={{ fontSize: '0.85rem', color: 'var(--brown-light)', marginBottom: '0.5rem', textAlign: 'center' }}>
+              <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', textAlign: 'center', paddingBottom: '0.25rem' }}>
                 {t.account.signedInAs} <strong>{user.displayName || user.email}</strong>
               </div>
-              <button onClick={() => { setMobileMenuOpen(false); navigate('/app/barn'); }} style={mobileDropItem}>
+              <button type="button" onClick={() => { setMobileMenuOpen(false); navigate('/app/barn'); }} style={{ ...mobileItemStyle, justifyContent: 'center' }}>
                 {t.babyProfile.title}
               </button>
-              <button onClick={() => { setMobileMenuOpen(false); navigate('/app/reikningur'); }} style={mobileDropItem}>
+              <button type="button" onClick={() => { setMobileMenuOpen(false); navigate('/app/reikningur'); }} style={{ ...mobileItemStyle, justifyContent: 'center' }}>
                 {t.account.title}
               </button>
-              <button onClick={async () => { await signOut(); setMobileMenuOpen(false); }} style={{ ...mobileDropItem, color: '#c0392b' }}>
+              <button
+                type="button"
+                onClick={async () => { await signOut(); setMobileMenuOpen(false); }}
+                style={{ ...mobileItemStyle, justifyContent: 'center', color: 'var(--warm-accent)' }}
+              >
                 <LogOut size={16} /> {t.auth.signOut}
               </button>
             </div>
@@ -178,6 +325,29 @@ export default function Nav() {
     </>
   );
 }
+
+const navLinkStyle = {
+  color: 'var(--text-secondary)',
+  textDecoration: 'none',
+  fontSize: 'var(--text-sm)',
+  fontWeight: 500,
+  transition: 'color 160ms var(--ease-out)',
+};
+
+const mobileItemStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '0.5rem',
+  width: '100%',
+  padding: '0.75rem 1rem',
+  background: 'var(--bg-subtle)',
+  border: '1px solid var(--border)',
+  borderRadius: '12px',
+  cursor: 'pointer',
+  fontSize: 'var(--text-body)',
+  fontWeight: 500,
+  color: 'var(--text-primary)',
+};
 
 function UserButton({ user, t }) {
   const [open, setOpen] = useState(false);
@@ -192,14 +362,23 @@ function UserButton({ user, t }) {
 
   if (!user) {
     return (
-      <button onClick={() => navigate('/app/maelar')} style={{
-        display: 'flex', alignItems: 'center', gap: 6, padding: '0.4rem 0.9rem',
-        borderRadius: 999, border: '1px solid var(--sage-light)', background: 'var(--bg-secondary)',
-        cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500, color: 'var(--brown)',
-        fontFamily: "'Inter', sans-serif", transition: 'box-shadow 0.15s',
-      }}
-        onMouseEnter={e => (e.currentTarget.style.boxShadow = '0 2px 8px rgba(92,74,58,0.08)')}
-        onMouseLeave={e => (e.currentTarget.style.boxShadow = 'none')}
+      <button
+        type="button"
+        onClick={() => navigate('/app/maelar')}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '0.42rem 0.9rem',
+          borderRadius: 999,
+          border: '1px solid var(--border)',
+          background: 'transparent',
+          cursor: 'pointer',
+          fontSize: 'var(--text-sm)',
+          fontWeight: 500,
+          color: 'var(--text-primary)',
+          transition: 'background-color 160ms var(--ease-out)',
+        }}
       >
         <User size={15} />
         {t.auth.signIn}
@@ -209,34 +388,60 @@ function UserButton({ user, t }) {
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
-      <button onClick={() => setOpen(!open)} style={{
-        width: 36, height: 36, borderRadius: '50%', border: '2px solid var(--sage-light)',
-        padding: 0, cursor: 'pointer', overflow: 'hidden', background: 'var(--sage-light)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-      }}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-label={t.account.title}
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: '50%',
+          border: '1.5px solid var(--border)',
+          padding: 0,
+          cursor: 'pointer',
+          overflow: 'hidden',
+          background: 'var(--bg-subtle)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
         {user.photoURL
           ? <img src={user.photoURL} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          : <User size={18} color="var(--brown)" />
+          : <User size={17} color="var(--text-primary)" />
         }
       </button>
 
       {open && (
         <div style={{
-          position: 'absolute', right: 0, top: '100%', marginTop: 6,
-          background: 'var(--bg-secondary)', borderRadius: 14, border: '1px solid var(--sage-light)',
-          boxShadow: '0 8px 24px rgba(92,74,58,0.1)', minWidth: 200, overflow: 'hidden', zIndex: 100,
+          position: 'absolute',
+          right: 0,
+          top: '100%',
+          marginTop: 8,
+          background: 'var(--bg-secondary)',
+          borderRadius: 14,
+          border: '1px solid var(--border)',
+          boxShadow: '0 12px 32px rgba(0, 0, 0, 0.14)',
+          minWidth: 210,
+          overflow: 'hidden',
+          zIndex: 100,
         }}>
-          <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--sage-light)' }}>
-            <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--brown)' }}>{user.displayName || user.email}</div>
-            {user.displayName && <div style={{ fontSize: '0.8rem', color: 'var(--brown-light)' }}>{user.email}</div>}
+          <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)' }}>
+            <div style={{ fontWeight: 600, fontSize: 'var(--text-sm)', color: 'var(--text-primary)' }}>{user.displayName || user.email}</div>
+            {user.displayName && <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>{user.email}</div>}
           </div>
-          <button onClick={() => { setOpen(false); navigate('/app/barn'); }} style={dropItem}>
+          <button type="button" onClick={() => { setOpen(false); navigate('/app/barn'); }} style={dropItem}>
             {t.babyProfile.title}
           </button>
-          <button onClick={() => { setOpen(false); navigate('/app/reikningur'); }} style={dropItem}>
+          <button type="button" onClick={() => { setOpen(false); navigate('/app/reikningur'); }} style={dropItem}>
             {t.account.title}
           </button>
-          <button onClick={async () => { await signOut(); setOpen(false); }} style={{ ...dropItem, color: '#c0392b', borderTop: '1px solid var(--sage-light)' }}>
+          <button
+            type="button"
+            onClick={async () => { await signOut(); setOpen(false); }}
+            style={{ ...dropItem, color: 'var(--warm-accent)', borderTop: '1px solid var(--border)' }}
+          >
             <LogOut size={14} /> {t.auth.signOut}
           </button>
         </div>
@@ -246,13 +451,16 @@ function UserButton({ user, t }) {
 }
 
 const dropItem = {
-  display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '10px 16px',
-  background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.88rem',
-  color: 'var(--brown)', fontFamily: "'Inter', sans-serif", textAlign: 'left', fontWeight: 500
-};
-
-const mobileDropItem = {
-  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', padding: '12px 16px',
-  background: 'var(--cream-2)', border: '1px solid var(--sage-light)', borderRadius: 8, cursor: 'pointer', fontSize: '0.95rem',
-  color: 'var(--brown)', fontFamily: "'Inter', sans-serif", textAlign: 'center', fontWeight: 600
+  display: 'flex',
+  alignItems: 'center',
+  gap: 8,
+  width: '100%',
+  padding: '10px 16px',
+  background: 'none',
+  border: 'none',
+  cursor: 'pointer',
+  fontSize: 'var(--text-sm)',
+  color: 'var(--text-primary)',
+  textAlign: 'left',
+  fontWeight: 500,
 };

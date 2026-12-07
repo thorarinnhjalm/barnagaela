@@ -10,31 +10,67 @@ export function useBabies() {
   const { user } = useAuth();
   const [babies, setBabies] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!user) { setBabies([]); setLoading(false); return; }
-    const q = query(collection(db, 'users', user.uid, 'babies'), orderBy('createdAt', 'asc'));
-    return onSnapshot(q, snap => {
-      setBabies(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    if (!user) {
+      setBabies([]);
+      setError(null);
       setLoading(false);
-    });
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    const q = query(collection(db, 'users', user.uid, 'babies'), orderBy('createdAt', 'asc'));
+    return onSnapshot(
+      q,
+      snap => {
+        setBabies(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+        setError(null);
+        setLoading(false);
+      },
+      err => {
+        console.error('useBabies snapshot error:', err);
+        setError(err);
+        setLoading(false);
+      }
+    );
   }, [user]);
 
-  return { babies, loading };
+  return { babies, loading, error };
 }
 
 export function useActiveBaby() {
   const { user } = useAuth();
-  const { babies } = useBabies();
+  const { babies, loading: babiesLoading, error: babiesError } = useBabies();
   const [activeBabyId, setActiveBabyId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setActiveBabyId(null);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
     const ref = doc(db, 'users', user.uid);
-    return onSnapshot(ref, snap => {
-      const data = snap.data();
-      setActiveBabyId(data?.activeBabyId || null);
-    });
+    return onSnapshot(
+      ref,
+      snap => {
+        const data = snap.data();
+        setActiveBabyId(data?.activeBabyId || null);
+        setError(null);
+        setLoading(false);
+      },
+      err => {
+        console.error('useActiveBaby snapshot error:', err);
+        setError(err);
+        setLoading(false);
+      }
+    );
   }, [user]);
 
   const activeBaby = babies.find(b => b.id === activeBabyId) || babies[0] || null;
@@ -44,22 +80,46 @@ export function useActiveBaby() {
     await updateDoc(doc(db, 'users', user.uid), { activeBabyId: babyId });
   }
 
-  return { activeBaby, activeBabyId: activeBaby?.id, switchBaby, babies };
+  return {
+    activeBaby,
+    activeBabyId: activeBaby?.id,
+    switchBaby,
+    babies,
+    loading: babiesLoading || loading,
+    error: babiesError || error,
+  };
 }
 
 export function useSubcollection(babyId, subcollection, orderField = 'time') {
   const { user } = useAuth();
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!user || !babyId) { setEntries([]); setLoading(false); return; }
+    if (!user || !babyId) {
+      setEntries([]);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
     const col = collection(db, 'users', user.uid, 'babies', babyId, subcollection);
     const q = query(col, orderBy(orderField, 'desc'));
-    return onSnapshot(q, snap => {
-      setEntries(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-      setLoading(false);
-    });
+    return onSnapshot(
+      q,
+      snap => {
+        setEntries(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+        setError(null);
+        setLoading(false);
+      },
+      err => {
+        console.error(`useSubcollection(${subcollection}) snapshot error:`, err);
+        setError(err);
+        setLoading(false);
+      }
+    );
   }, [user, babyId, subcollection, orderField]);
 
   async function add(data) {
@@ -78,5 +138,5 @@ export function useSubcollection(babyId, subcollection, orderField = 'time') {
     return updateDoc(doc(db, 'users', user.uid, 'babies', babyId, subcollection, entryId), data);
   }
 
-  return { entries, loading, add, remove, update };
+  return { entries, loading, error, add, remove, update };
 }
