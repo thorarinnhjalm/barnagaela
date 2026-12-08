@@ -8,7 +8,7 @@ export default function GrowthTracker() {
   const tr = t.tracker;
   const g = tr.growth;
   const { activeBabyId } = useActiveBaby();
-  const { entries, add, remove } = useSubcollection(activeBabyId, 'growth', 'date');
+  const { entries, error, add, remove } = useSubcollection(activeBabyId, 'growth', 'date');
 
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [weight, setWeight] = useState('');
@@ -20,47 +20,59 @@ export default function GrowthTracker() {
     e.preventDefault();
     if (!weight && !length) return;
     setBusy(true);
-    await add({
-      date,
-      ...(weight ? { weightKg: Number(weight) } : {}),
-      ...(length ? { lengthCm: Number(length) } : {}),
-      ...(notes ? { notes } : {}),
-    });
-    setWeight('');
-    setLength('');
-    setNotes('');
-    setBusy(false);
+    try {
+      await add({
+        date,
+        ...(weight ? { weightKg: Number(weight) } : {}),
+        ...(length ? { lengthCm: Number(length) } : {}),
+        ...(notes ? { notes } : {}),
+      });
+      setWeight('');
+      setLength('');
+      setNotes('');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <div>
+    <div style={{ fontFamily: 'var(--font-sans)' }}>
       <h3 style={headingStyle}>{g.title}</h3>
+
+      {error && (
+        <div style={errorBannerStyle}>{error.message || t.auth?.error}</div>
+      )}
 
       <form onSubmit={handleLog}>
         <div style={{ marginBottom: 12 }}>
           <label style={labelStyle}>{g.date}</label>
-          <input type="date" value={date} onChange={e => setDate(e.target.value)} style={inputStyle} />
+          <input type="date" value={date} onChange={e => setDate(e.target.value)} className="tabular-nums" style={inputStyle} />
         </div>
 
         <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>
           <div style={{ flex: 1 }}>
             <label style={labelStyle}>{g.weight}</label>
             <input type="number" step="0.01" value={weight} onChange={e => setWeight(e.target.value)}
-              placeholder="kg" style={inputStyle} />
+              placeholder="kg" className="tabular-nums" style={inputStyle} />
           </div>
           <div style={{ flex: 1 }}>
             <label style={labelStyle}>{g.length}</label>
             <input type="number" step="0.1" value={length} onChange={e => setLength(e.target.value)}
-              placeholder="cm" style={inputStyle} />
+              placeholder="cm" className="tabular-nums" style={inputStyle} />
           </div>
         </div>
 
         <input value={notes} onChange={e => setNotes(e.target.value)} placeholder={tr.notesPlaceholder}
-          style={{ ...inputStyle, width: '100%', marginBottom: 12, boxSizing: 'border-box' }} />
+          style={{ ...inputStyle, width: '100%', marginBottom: 12 }} />
 
-        <button type="submit" disabled={busy} style={logBtn}>
+        <button
+          type="submit"
+          disabled={busy}
+          className="lulla-btn-primary"
+          style={{ ...logBtn, opacity: busy ? 0.6 : 1 }}
+        >
           {busy ? tr.logging : tr.log}
         </button>
       </form>
@@ -69,21 +81,29 @@ export default function GrowthTracker() {
 
       <h4 style={{ ...labelStyle, marginTop: 24, marginBottom: 10 }}>{g.measurements}</h4>
       {sorted.length === 0 ? (
-        <p style={{ color: 'var(--brown-light)', fontSize: '0.9rem' }}>{tr.noEntries}</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{tr.noEntries}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {sorted.map(e => {
             const locale = lang === 'is' ? 'is-IS' : lang === 'pl' ? 'pl-PL' : 'en-GB';
             const dateStr = new Date(e.date + 'T00:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
             return (
-              <div key={e.id} style={{ background: 'var(--bg-secondary)', borderRadius: 12, padding: '10px 14px', border: '1px solid var(--sage-light)', display: 'flex', alignItems: 'center', gap: 10 }}>
-                <TrendingUp size={14} color="var(--sage)" />
+              <div key={e.id} style={{
+                background: 'var(--bg-secondary)',
+                borderRadius: 'var(--radius-md)',
+                padding: '10px 14px',
+                border: '1px solid var(--border)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+              }}>
+                <TrendingUp size={14} color="var(--accent-primary)" />
                 <div style={{ flex: 1 }}>
-                  <span style={{ fontSize: '0.82rem', color: 'var(--brown-light)' }}>{dateStr}</span>
-                  {e.weightKg && <span style={{ marginLeft: 10, fontSize: '0.9rem', fontWeight: 600, color: 'var(--brown)' }}>{e.weightKg} kg</span>}
-                  {e.lengthCm && <span style={{ marginLeft: 10, fontSize: '0.9rem', fontWeight: 600, color: 'var(--brown)' }}>{e.lengthCm} cm</span>}
+                  <span className="tabular-nums" style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{dateStr}</span>
+                  {e.weightKg && <span className="tabular-nums" style={{ marginLeft: 10, fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>{e.weightKg} kg</span>}
+                  {e.lengthCm && <span className="tabular-nums" style={{ marginLeft: 10, fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>{e.lengthCm} cm</span>}
                 </div>
-                <button onClick={() => remove(e.id)} style={deleteBtn}><Trash2 size={14} /></button>
+                <button type="button" onClick={() => remove(e.id)} style={deleteBtn} aria-label="Delete"><Trash2 size={14} /></button>
               </div>
             );
           })}
@@ -100,7 +120,7 @@ function GrowthChart({ entries, labels }) {
 
   const W = 320;
   const H = 140;
-  const pad = { top: 10, right: 10, bottom: 20, left: 40 };
+  const pad = { top: 12, right: 12, bottom: 20, left: 16 };
 
   const makeLine = (data, key, color) => {
     const vals = data.map(d => d[key]);
@@ -114,32 +134,42 @@ function GrowthChart({ entries, labels }) {
     });
     return (
       <g key={key}>
-        <polyline points={points.join(' ')} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <polyline points={points.join(' ')} fill="none" stroke={color} strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
         {data.map((d, i) => {
           const x = pad.left + (i / Math.max(data.length - 1, 1)) * (W - pad.left - pad.right);
           const y = pad.top + (1 - (d[key] - min) / range) * (H - pad.top - pad.bottom);
-          return <circle key={i} cx={x} cy={y} r="3" fill={color} />;
+          return <circle key={i} cx={x} cy={y} r="3.5" fill={color} stroke="var(--bg-secondary)" strokeWidth="1.5" />;
         })}
       </g>
     );
   };
 
   return (
-    <div style={{ marginTop: 20, background: 'var(--bg-secondary)', borderRadius: 14, padding: '14px', border: '1px solid var(--sage-light)' }}>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }}>
-        {withWeight.length >= 2 && makeLine(withWeight, 'weightKg', 'var(--peach)')}
-        {withLength.length >= 2 && makeLine(withLength, 'lengthCm', 'var(--sage)')}
+    <div style={{
+      marginTop: 20,
+      background: 'var(--bg-secondary)',
+      borderRadius: 'var(--radius-lg)',
+      padding: '14px',
+      border: '1px solid var(--border)',
+    }}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
+        <line x1={pad.left} y1={pad.top} x2={W - pad.right} y2={pad.top} stroke="var(--border)" strokeDasharray="3 3" strokeWidth="1" />
+        <line x1={pad.left} y1={(pad.top + H - pad.bottom) / 2} x2={W - pad.right} y2={(pad.top + H - pad.bottom) / 2} stroke="var(--border)" strokeDasharray="3 3" strokeWidth="1" />
+        <line x1={pad.left} y1={H - pad.bottom} x2={W - pad.right} y2={H - pad.bottom} stroke="var(--border)" strokeWidth="1" />
+        {withWeight.length >= 2 && makeLine(withWeight, 'weightKg', 'var(--warm-accent)')}
+        {withLength.length >= 2 && makeLine(withLength, 'lengthCm', 'var(--accent-primary)')}
       </svg>
-      <div style={{ display: 'flex', gap: 16, justifyContent: 'center', marginTop: 6 }}>
-        {withWeight.length >= 2 && <span style={{ fontSize: '0.75rem', color: 'var(--peach)', fontWeight: 600 }}>● {labels.weight}</span>}
-        {withLength.length >= 2 && <span style={{ fontSize: '0.75rem', color: 'var(--sage)', fontWeight: 600 }}>● {labels.length}</span>}
+      <div style={{ display: 'flex', gap: 16, justifyContent: 'center', marginTop: 8 }}>
+        {withWeight.length >= 2 && <span style={{ fontSize: '0.78rem', color: 'var(--warm-accent)', fontWeight: 600 }}>● {labels.weight}</span>}
+        {withLength.length >= 2 && <span style={{ fontSize: '0.78rem', color: 'var(--accent-primary)', fontWeight: 600 }}>● {labels.length}</span>}
       </div>
     </div>
   );
 }
 
-const headingStyle = { fontSize: '1.15rem', color: 'var(--brown)', marginBottom: 16, fontFamily: "'DM Serif Display', serif" };
-const labelStyle = { display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--brown-light)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.06em' };
-const inputStyle = { width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--sage-light)', fontSize: '0.92rem', fontFamily: "'DM Sans', sans-serif", outline: 'none', boxSizing: 'border-box' };
-const logBtn = { width: '100%', padding: '14px', borderRadius: 14, border: 'none', background: 'var(--sage)', color: 'var(--btn-text)', fontWeight: 600, fontSize: '1rem', cursor: 'pointer' };
-const deleteBtn = { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brown-light)', padding: 4 };
+const headingStyle = { fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16, fontFamily: 'var(--font-sans)' };
+const labelStyle = { display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.06em' };
+const inputStyle = { width: '100%', padding: '10px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', background: 'var(--bg-secondary)', color: 'var(--text-primary)', fontSize: '0.92rem', fontFamily: 'var(--font-sans)' };
+const logBtn = { width: '100%', padding: '13px 16px', borderRadius: 'var(--radius-md)', fontSize: '0.95rem' };
+const deleteBtn = { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', padding: 4 };
+const errorBannerStyle = { marginBottom: 14, padding: '10px 14px', borderRadius: 'var(--radius-md)', background: 'var(--warm-soft)', border: '1px solid var(--border)', color: 'var(--warm-accent)', fontSize: '0.85rem' };

@@ -1,135 +1,289 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
 @import "tailwindcss";
 
 :root {
-  /* Lulla Design System - Light Theme */
-  --sage: #7e9286;
-  --sage-deep: #0d1f17;
-  --sage-light: #d2e8da;
-  --peach: #fdaf8b;
-  --peach-deep: #8b4f32;
-  --peach-light: #ffdbcc;
-  --cream: #fbf9f6;
-  --cream-2: #efeeeb;
-  --brown: #1b1c1a;
-  --brown-light: #4e4542;
-  --brown-faint: #d1c4bf;
-  --amber-light: #ffdbcc;
-  --amber: #fdaf8b;
+  color-scheme: light;
 
-  --bg-primary: #fbf9f6;
-  --bg-secondary: #ffffff;
-  --text-primary: #1b1c1a;
-  --text-secondary: #4e4542;
-  --accent-primary: #8b4f32;
-  --accent-secondary: #7e9286;
-  --sand: #e4e2df;
-  --espresso-faint: rgba(27, 28, 26, 0.05);
-  --nav-bg: rgba(251, 249, 246, 0.92);
-  --btn-text: #ffffff;
+  /* Lúlla Nordic Editorial — Daytime Light */
+  --bg-primary: #F6F7F9;
+  --bg-secondary: #FFFFFF;
+  --bg-subtle: #ECEFF3;
+  --text-primary: #121923;
+  --text-secondary: #4B586B;
+  --accent-primary: #1E4E68;
+  --accent-primary-hover: #163C51;
+  --accent-soft: #E3EDF2;
+  --accent-secondary: #4B6B7C;
+  --warm-accent: #B85A34;
+  --warm-soft: #F9ECE6;
+  --border: #DCE2EA;
+  --nav-bg: rgba(246, 247, 249, 0.96);
+  --btn-text: #FFFFFF;
 
-  /* Utilities */
+  /* Legacy token aliases (keeps all tracker/account views cohesive) */
+  --sage: var(--accent-primary);
+  --sage-deep: #121923;
+  --sage-light: var(--accent-soft);
+  --peach: var(--warm-accent);
+  --peach-deep: #8C3F21;
+  --peach-light: var(--warm-soft);
+  --cream: var(--bg-primary);
+  --cream-2: var(--bg-subtle);
+  --brown: var(--text-primary);
+  --brown-light: var(--text-secondary);
+  --brown-faint: var(--border);
+  --sand: var(--border);
+  --amber: var(--warm-accent);
+  --amber-light: var(--warm-soft);
+  --espresso-faint: rgba(18, 25, 35, 0.06);
+
+  /* Typography — strict 3-size body scale */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --text-heading: clamp(1.375rem, 2.2vw, 1.75rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+
+  /* Radii & Motion */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-lg: 18px;
   --radius-xl: 24px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Lúlla Night Mode */
-html.dark :root, 
+/* Lúlla Svæfingarstilling — Low-blue-light Sleep-Safe Night Mode */
+html.dark :root,
 html.dark {
-  --bg-primary: #161311;
-  --bg-secondary: #26211e;
-  --text-primary: #eae1dd;
-  --text-secondary: #d8c2ba;
-  --accent-primary: #d98c6d;
-  --accent-secondary: #b8cbbd;
-  --sand: #393431;
-  --espresso-faint: rgba(0, 0, 0, 0.4);
-  --nav-bg: rgba(22, 19, 17, 0.92);
-  --btn-text: #161311;
-  
-  --sage: #a7baac;
-  --sage-deep: #1f1b18;
-  --sage-light: #394b40;
-  --peach: #d98c6d;
-  --peach-deep: #8d4d33;
-  --peach-light: #ffb598;
-  --cream: #161311;
-  --cream-2: #231f1d;
-  --brown: #eae1dd;
-  --brown-light: #d8c2ba;
-  --brown-faint: #393431;
+  color-scheme: dark;
+
+  --bg-primary: #0B0A09;
+  --bg-secondary: #151311;
+  --bg-subtle: #1E1B18;
+  --text-primary: #DDD3C6;
+  --text-secondary: #9E9386;
+  --accent-primary: #D49263;
+  --accent-primary-hover: #E2A477;
+  --accent-soft: #261E18;
+  --accent-secondary: #A69684;
+  --warm-accent: #D97A54;
+  --warm-soft: #2B1B15;
+  --border: #292420;
+  --nav-bg: rgba(11, 10, 9, 0.96);
+  --btn-text: #0B0A09;
+
+  /* Legacy token aliases in Night Mode */
+  --sage: var(--accent-primary);
+  --sage-deep: #151311;
+  --sage-light: var(--accent-soft);
+  --peach: var(--warm-accent);
+  --peach-deep: #8C472B;
+  --peach-light: var(--warm-soft);
+  --cream: var(--bg-primary);
+  --cream-2: var(--bg-subtle);
+  --brown: var(--text-primary);
+  --brown-light: var(--text-secondary);
+  --brown-faint: var(--border);
+  --sand: var(--border);
+  --amber: var(--warm-accent);
+  --amber-light: var(--warm-soft);
+  --espresso-faint: rgba(0, 0, 0, 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
   html:not(.light) :root,
   html:not(.light) {
-    --bg-primary: #161311;
-    --bg-secondary: #26211e;
-    --text-primary: #eae1dd;
-    --text-secondary: #d8c2ba;
-    --accent-primary: #d98c6d;
-    --accent-secondary: #b8cbbd;
-    --sand: #393431;
-    --espresso-faint: rgba(0, 0, 0, 0.4);
-    --nav-bg: rgba(22, 19, 17, 0.92);
-    --btn-text: #161311;
-    
-    --sage: #a7baac;
-    --sage-deep: #1f1b18;
-    --sage-light: #394b40;
-    --peach: #d98c6d;
-    --peach-deep: #8d4d33;
-    --peach-light: #ffb598;
-    --cream: #161311;
-    --cream-2: #231f1d;
-    --brown: #eae1dd;
-    --brown-light: #d8c2ba;
-    --brown-faint: #393431;
+    color-scheme: dark;
+
+    --bg-primary: #0B0A09;
+    --bg-secondary: #151311;
+    --bg-subtle: #1E1B18;
+    --text-primary: #DDD3C6;
+    --text-secondary: #9E9386;
+    --accent-primary: #D49263;
+    --accent-primary-hover: #E2A477;
+    --accent-soft: #261E18;
+    --accent-secondary: #A69684;
+    --warm-accent: #D97A54;
+    --warm-soft: #2B1B15;
+    --border: #292420;
+    --nav-bg: rgba(11, 10, 9, 0.96);
+    --btn-text: #0B0A09;
+
+    --sage: var(--accent-primary);
+    --sage-deep: #151311;
+    --sage-light: var(--accent-soft);
+    --peach: var(--warm-accent);
+    --peach-deep: #8C472B;
+    --peach-light: var(--warm-soft);
+    --cream: var(--bg-primary);
+    --cream-2: var(--bg-subtle);
+    --brown: var(--text-primary);
+    --brown-light: var(--text-secondary);
+    --brown-faint: var(--border);
+    --sand: var(--border);
+    --amber: var(--warm-accent);
+    --amber-light: var(--warm-soft);
+    --espresso-faint: rgba(0, 0, 0, 0.45);
   }
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+}
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-weight: 400;
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.4s ease, color 0.4s ease;
+  text-rendering: optimizeLegibility;
+  transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   font-weight: 700;
   color: var(--text-primary);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  transition: color 0.4s ease;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
-#root { min-height: 100svh; display: flex; flex-direction: column; }
+p, li {
+  text-wrap: pretty;
+}
 
-::selection { background: var(--accent-primary); color: #fff; }
+button, input, select, textarea {
+  font-family: inherit;
+}
 
-/* Subtle animations for a premium feel */
-.fade-in { animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+::selection {
+  background: var(--accent-primary);
+  color: var(--btn-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Motion */
+.fade-in {
+  animation: fadeIn 240ms var(--ease-out) forwards;
+}
+
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.accordion-body { overflow: hidden; transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease; }
-.accordion-body.open { max-height: 600px; opacity: 1; }
-.accordion-body.closed { max-height: 0; opacity: 0; }
+.accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms var(--ease-out), opacity 180ms var(--ease-out);
+  opacity: 0;
+}
+.accordion-body.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.accordion-body > div {
+  overflow: hidden;
+}
 
+/* Interactive surfaces */
+.lulla-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--accent-primary);
+  color: var(--btn-text);
+  border: none;
+  border-radius: 999px;
+  padding: 0.85rem 1.75rem;
+  font-size: var(--text-body);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.lulla-btn-primary:hover {
+  background: var(--accent-primary-hover);
+  transform: translateY(-1px);
+}
+.lulla-btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Segmented control (non-button radio/tab selection) */
+.lulla-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  background: var(--bg-subtle);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.lulla-segmented [role="tab"] {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 0.45rem 0.9rem;
+  border-radius: 9px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.lulla-segmented [role="tab"][aria-selected="true"] {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Subtle dim overlay for photos in Night Mode so images never glare in a dark room */
+html.dark img.night-dim {
+  filter: brightness(0.76) contrast(1.04) sepia(0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light) img.night-dim {
+    filter: brightness(0.76) contrast(1.04) sepia(0.08);
+  }
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 6px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

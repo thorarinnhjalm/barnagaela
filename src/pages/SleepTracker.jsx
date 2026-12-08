@@ -8,7 +8,7 @@ export default function SleepTracker() {
   const tr = t.tracker;
   const s = tr.sleep;
   const { activeBabyId } = useActiveBaby();
-  const { entries, add, remove, update } = useSubcollection(activeBabyId, 'sleeps', 'startTime');
+  const { entries, error, add, remove, update } = useSubcollection(activeBabyId, 'sleeps', 'startTime');
 
   const activeSleep = entries.find(e => !e.endTime);
   const [elapsed, setElapsed] = useState(0);
@@ -22,7 +22,7 @@ export default function SleepTracker() {
     if (activeSleep) {
       const tick = () => {
         const start = new Date(activeSleep.startTime);
-        setElapsed(Math.floor((Date.now() - start.getTime()) / 1000));
+        setElapsed(Math.max(0, Math.floor((Date.now() - start.getTime()) / 1000)));
       };
       tick();
       intervalRef.current = setInterval(tick, 1000);
@@ -74,29 +74,43 @@ export default function SleepTracker() {
   const totalM = todayTotal % 60;
 
   return (
-    <div>
-      <div style={{ textAlign: 'center', padding: '2rem 0', marginBottom: 20 }}>
-        <button onClick={activeSleep ? handleStop : handleStart} style={{
-          width: 160, height: 160, borderRadius: '50%', border: 'none', cursor: 'pointer',
-          background: activeSleep
-            ? 'radial-gradient(circle at 35% 30%, var(--peach), var(--peach-deep))'
-            : 'radial-gradient(circle at 35% 30%, var(--sage), var(--sage-deep))',
-          color: 'var(--btn-text)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          boxShadow: activeSleep
-            ? '0 12px 40px -8px rgba(200,140,100,.4)'
-            : '0 12px 40px -8px rgba(80,110,90,.4)',
-          transition: 'all 0.3s ease',
-        }}>
+    <div style={{ fontFamily: 'var(--font-sans)' }}>
+      {error && (
+        <div style={errorBannerStyle}>{error.message || t.auth?.error}</div>
+      )}
+
+      <div style={{ textAlign: 'center', padding: '1.75rem 0', marginBottom: 20 }}>
+        <button
+          type="button"
+          onClick={activeSleep ? handleStop : handleStart}
+          style={{
+            width: 160,
+            height: 160,
+            borderRadius: '50%',
+            border: activeSleep ? '6px solid var(--warm-soft)' : '6px solid var(--accent-soft)',
+            cursor: 'pointer',
+            background: activeSleep ? 'var(--warm-accent)' : 'var(--accent-primary)',
+            color: 'var(--btn-text)',
+            display: 'inline-flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 10px 28px -8px var(--espresso-faint)',
+            transition: 'background-color 220ms var(--ease-out), transform 160ms var(--ease-out)',
+          }}
+        >
           {activeSleep ? <Sun size={28} /> : <Moon size={28} />}
-          <span style={{ fontFamily: "'DM Serif Display', serif", fontSize: '1rem', marginTop: 6 }}>
+          <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.95rem', fontWeight: 700, marginTop: 8, letterSpacing: '-0.01em' }}>
             {activeSleep ? s.stop : s.start}
           </span>
         </button>
 
         {activeSleep && (
           <div style={{ marginTop: 14 }}>
-            <div style={{ fontSize: '0.82rem', color: 'var(--brown-light)', letterSpacing: '.04em' }}>{s.sleeping}</div>
-            <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--brown)', fontFamily: "'DM Sans', sans-serif", letterSpacing: '.02em' }}>
+            <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', letterSpacing: '0.04em', textTransform: 'uppercase', fontWeight: 600 }}>
+              {s.sleeping}
+            </div>
+            <div className="tabular-nums" style={{ fontSize: '2.1rem', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'var(--font-sans)', letterSpacing: '0.01em' }}>
               {fmtElapsed()}
             </div>
           </div>
@@ -104,38 +118,67 @@ export default function SleepTracker() {
       </div>
 
       <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
-        <div style={{ flex: 1, background: 'var(--sage-light)', borderRadius: 14, padding: '14px 18px', textAlign: 'center' }}>
-          <div style={{ fontSize: '0.78rem', color: 'var(--brown-light)', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 4 }}>{s.totalToday}</div>
-          <div style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--brown)' }}>
+        <div style={{
+          flex: 1,
+          background: 'var(--accent-soft)',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius-lg)',
+          padding: '14px 18px',
+          textAlign: 'center',
+        }}>
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600, marginBottom: 4 }}>
+            {s.totalToday}
+          </div>
+          <div className="tabular-nums" style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--text-primary)' }}>
             {totalH}{s.hours} {totalM}{s.minutes}
           </div>
         </div>
       </div>
 
-      <button onClick={() => setShowManual(!showManual)} style={{
-        background: 'none', border: '1px solid var(--sage-light)', borderRadius: 10,
-        padding: '8px 14px', color: 'var(--brown-light)', fontSize: '0.85rem', cursor: 'pointer', marginBottom: 12,
-      }}>{s.manualEntry}</button>
+      <button
+        type="button"
+        onClick={() => setShowManual(!showManual)}
+        style={{
+          background: 'var(--bg-secondary)',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius-md)',
+          padding: '8px 14px',
+          color: 'var(--text-secondary)',
+          fontSize: '0.85rem',
+          fontWeight: 500,
+          fontFamily: 'var(--font-sans)',
+          cursor: 'pointer',
+          marginBottom: 12,
+        }}
+      >
+        {s.manualEntry}
+      </button>
 
       {showManual && (
-        <form onSubmit={handleManual} style={{ background: 'var(--bg-secondary)', borderRadius: 14, padding: '1rem', border: '1px solid var(--sage-light)', marginBottom: 16 }}>
-          <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
-            <div style={{ flex: 1 }}>
+        <form onSubmit={handleManual} style={{
+          background: 'var(--bg-secondary)',
+          borderRadius: 'var(--radius-lg)',
+          padding: '1rem',
+          border: '1px solid var(--border)',
+          marginBottom: 16,
+        }}>
+          <div style={{ display: 'flex', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
+            <div style={{ flex: 1, minWidth: 160 }}>
               <label style={labelStyle}>{s.startTime}</label>
-              <input type="datetime-local" value={manualStart} onChange={e => setManualStart(e.target.value)} required style={inputStyle} />
+              <input type="datetime-local" value={manualStart} onChange={e => setManualStart(e.target.value)} required className="tabular-nums" style={inputStyle} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: 160 }}>
               <label style={labelStyle}>{s.endTime}</label>
-              <input type="datetime-local" value={manualEnd} onChange={e => setManualEnd(e.target.value)} required style={inputStyle} />
+              <input type="datetime-local" value={manualEnd} onChange={e => setManualEnd(e.target.value)} required className="tabular-nums" style={inputStyle} />
             </div>
           </div>
-          <button type="submit" style={logBtn}>{tr.log}</button>
+          <button type="submit" className="lulla-btn-primary" style={logBtn}>{tr.log}</button>
         </form>
       )}
 
       <h4 style={{ ...labelStyle, marginTop: 20, marginBottom: 10 }}>{tr.entries}</h4>
       {entries.filter(e => e.endTime).length === 0 ? (
-        <p style={{ color: 'var(--brown-light)', fontSize: '0.9rem' }}>{tr.noEntries}</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{tr.noEntries}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {entries.filter(e => e.endTime).map(e => {
@@ -147,16 +190,24 @@ export default function SleepTracker() {
             const h = Math.floor((e.durationMin || 0) / 60);
             const m = (e.durationMin || 0) % 60;
             return (
-              <div key={e.id} style={{ background: 'var(--bg-secondary)', borderRadius: 12, padding: '10px 14px', border: '1px solid var(--sage-light)', display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Moon size={14} color="var(--sage)" />
+              <div key={e.id} style={{
+                background: 'var(--bg-secondary)',
+                borderRadius: 'var(--radius-md)',
+                padding: '10px 14px',
+                border: '1px solid var(--border)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10,
+              }}>
+                <Moon size={14} color="var(--accent-primary)" />
                 <div style={{ flex: 1 }}>
-                  <span style={{ fontSize: '0.82rem', color: 'var(--brown-light)' }}>{date}</span>
-                  <span style={{ marginLeft: 8, fontSize: '0.85rem', color: 'var(--brown)' }}>{time}</span>
-                  <span style={{ marginLeft: 8, fontSize: '0.82rem', fontWeight: 600, color: 'var(--sage)' }}>
+                  <span className="tabular-nums" style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{date}</span>
+                  <span className="tabular-nums" style={{ marginLeft: 8, fontSize: '0.85rem', color: 'var(--text-primary)' }}>{time}</span>
+                  <span className="tabular-nums" style={{ marginLeft: 8, fontSize: '0.82rem', fontWeight: 600, color: 'var(--accent-primary)' }}>
                     {h > 0 ? `${h}${s.hours} ` : ''}{m}{s.minutes}
                   </span>
                 </div>
-                <button onClick={() => remove(e.id)} style={deleteBtn}><Trash2 size={14} /></button>
+                <button type="button" onClick={() => remove(e.id)} style={deleteBtn} aria-label="Delete"><Trash2 size={14} /></button>
               </div>
             );
           })}
@@ -166,7 +217,8 @@ export default function SleepTracker() {
   );
 }
 
-const labelStyle = { display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--brown-light)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.06em' };
-const inputStyle = { width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--sage-light)', fontSize: '0.92rem', fontFamily: "'DM Sans', sans-serif", outline: 'none', boxSizing: 'border-box' };
-const logBtn = { width: '100%', padding: '12px', borderRadius: 12, border: 'none', background: 'var(--sage)', color: 'var(--btn-text)', fontWeight: 600, fontSize: '0.95rem', cursor: 'pointer' };
-const deleteBtn = { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brown-light)', padding: 4 };
+const labelStyle = { display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.06em' };
+const inputStyle = { width: '100%', padding: '10px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', background: 'var(--bg-primary)', color: 'var(--text-primary)', fontSize: '0.92rem', fontFamily: 'var(--font-sans)' };
+const logBtn = { width: '100%', padding: '12px 16px', borderRadius: 'var(--radius-md)', fontSize: '0.95rem' };
+const deleteBtn = { background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', padding: 4 };
+const errorBannerStyle = { marginBottom: 14, padding: '10px 14px', borderRadius: 'var(--radius-md)', background: 'var(--warm-soft)', border: '1px solid var(--border)', color: 'var(--warm-accent)', fontSize: '0.85rem' };

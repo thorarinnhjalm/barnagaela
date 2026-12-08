@@ -6,25 +6,40 @@ export default function Breathing() {
   const b = t.breathing;
 
   return (
-    <div style={{ maxWidth: '540px', margin: '0 auto', padding: 'clamp(2rem, 5vw, 3.5rem) 1.5rem' }}>
-      <div style={{ marginBottom: 8 }}>
-        <div style={{ fontSize: 12, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--brown-light)', marginBottom: 6, fontWeight: 500 }}>
-          {b.eyebrow}
-        </div>
-        <h1 style={{ fontSize: 'clamp(2rem, 5vw, 3rem)', color: 'var(--brown)' }}>{b.title}</h1>
-      </div>
+    <div className="fade-in" style={{ maxWidth: '620px', margin: '0 auto', padding: 'clamp(1.75rem, 4vw, 3.25rem) clamp(1.25rem, 3vw, 2rem)' }}>
+      <h1 style={{ fontSize: 'clamp(2.1rem, 5vw, 3rem)', marginBottom: '0.85rem' }}>
+        {b.title}
+      </h1>
 
-      <p style={{ marginTop: 14, marginBottom: 36, color: 'var(--brown-light)', fontSize: '1rem', lineHeight: 1.65, fontWeight: 300 }}>
+      <p style={{ marginBottom: '2.25rem', color: 'var(--text-secondary)', fontSize: 'var(--text-body)', maxWidth: '52ch' }}>
         {b.intro}
       </p>
 
-      <div style={{ background: 'var(--cream-2)', borderRadius: 32, padding: '48px 24px 36px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <BreathingButton size={260} />
+      <div style={{
+        background: 'var(--bg-secondary)',
+        border: '1px solid var(--border)',
+        borderRadius: 'var(--radius-xl)',
+        padding: 'clamp(2.25rem, 5vw, 3.25rem) 1.5rem 2.25rem',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+      }}>
+        <BreathingButton size={240} />
       </div>
 
-      <div style={{ marginTop: 24, padding: '18px 20px', borderRadius: 18, background: 'var(--sage-light)', fontSize: '0.9rem', lineHeight: 1.65, color: 'var(--brown)' }}>
-        <div style={{ fontFamily: "'DM Serif Display', serif", fontSize: '1rem', marginBottom: 6 }}>{b.whyTitle}</div>
-        {b.whyBody}
+      <div style={{
+        marginTop: '1.5rem',
+        padding: '1.4rem 1.5rem',
+        borderRadius: 'var(--radius-lg)',
+        background: 'var(--accent-soft)',
+        border: '1px solid var(--border)',
+      }}>
+        <h2 style={{ fontSize: 'var(--text-body)', fontWeight: 700, marginBottom: '0.35rem' }}>
+          {b.whyTitle}
+        </h2>
+        <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', maxWidth: '56ch' }}>
+          {b.whyBody}
+        </p>
       </div>
     </div>
   );

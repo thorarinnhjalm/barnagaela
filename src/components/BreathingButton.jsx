@@ -8,8 +8,8 @@ export default function BreathingButton({ size = 220, compact = false, onDone })
   const PHASES = [
     { name: b.breatheIn, ms: 4000, scale: 1.0 },
     { name: b.hold,      ms: 4000, scale: 1.0 },
-    { name: b.breatheOut, ms: 6000, scale: 0.45 },
-    { name: b.hold,      ms: 2000, scale: 0.45 },
+    { name: b.breatheOut, ms: 6000, scale: 0.48 },
+    { name: b.hold,      ms: 2000, scale: 0.48 },
   ];
 
   const [holding, setHolding] = useState(false);
@@ -43,47 +43,61 @@ export default function BreathingButton({ size = 220, compact = false, onDone })
   };
 
   const phase = PHASES[phaseIdx];
-  const targetScale = holding ? phase.scale : 0.7;
-  const transitionMs = holding ? phase.ms : 600;
+  const targetScale = holding ? phase.scale : 0.72;
+  const transitionMs = holding ? phase.ms : 500;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: compact ? 12 : 18, userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'none' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: compact ? 14 : 20, userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'none' }}>
       <div style={{ position: 'relative', width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: '1.5px dashed var(--brown-faint)' }} />
-        <div style={{ position: 'absolute', width: '100%', height: '100%', borderRadius: '50%', background: 'radial-gradient(circle, var(--peach-light) 0%, transparent 70%)', transform: `scale(${targetScale * 1.15})`, transition: `transform ${transitionMs}ms cubic-bezier(.42,0,.58,1)`, opacity: holding ? 0.9 : 0.5 }} />
+        <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: '1.5px dashed var(--border)' }} />
+        <div style={{
+          position: 'absolute',
+          width: '100%',
+          height: '100%',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, var(--accent-soft) 0%, transparent 72%)',
+          transform: `scale(${targetScale * 1.15})`,
+          transition: `transform ${transitionMs}ms cubic-bezier(.42,0,.58,1)`,
+          opacity: holding ? 0.95 : 0.6,
+        }} />
         <button
+          type="button"
           onMouseDown={start} onMouseUp={stop} onMouseLeave={stop}
           onTouchStart={start} onTouchEnd={stop} onTouchCancel={stop}
           aria-label={b.ariaLabel}
           style={{
-            position: 'relative', width: '100%', height: '100%', borderRadius: '50%', border: 'none',
-            background: holding
-              ? 'radial-gradient(circle at 35% 30%, var(--sage), var(--sage-deep))'
-              : 'radial-gradient(circle at 35% 30%, var(--peach), var(--peach-deep))',
+            position: 'relative',
+            width: '100%',
+            height: '100%',
+            borderRadius: '50%',
+            border: 'none',
+            background: holding ? 'var(--accent-primary)' : 'var(--accent-primary-hover)',
             transform: `scale(${targetScale})`,
-            transition: `transform ${transitionMs}ms cubic-bezier(.42,0,.58,1), background .8s ease, box-shadow .4s ease`,
+            transition: `transform ${transitionMs}ms cubic-bezier(.42,0,.58,1), background-color 400ms var(--ease-out)`,
             cursor: 'pointer',
-            boxShadow: holding
-              ? '0 0 0 1px rgba(255,255,255,.3) inset, 0 20px 50px -10px rgba(80,110,90,.5)'
-              : '0 0 0 1px rgba(255,255,255,.3) inset, 0 12px 30px -10px rgba(200,140,100,.5)',
-            color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 0,
+            color: 'var(--btn-text)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            padding: 0,
           }}
         >
-          <span style={{ fontFamily: "'DM Serif Display', serif", fontSize: compact ? 15 : 18, opacity: 0.95, lineHeight: 1.2, padding: '0 18px', textShadow: '0 1px 2px rgba(0,0,0,.1)' }}>
+          <span style={{ fontWeight: 700, fontSize: compact ? '0.95rem' : '1.1rem', lineHeight: 1.2, padding: '0 18px' }}>
             {holding ? phase.name : b.holdButton}
           </span>
         </button>
       </div>
 
-      <div style={{ textAlign: 'center', minHeight: compact ? 32 : 44 }}>
+      <div style={{ textAlign: 'center', minHeight: compact ? 36 : 46 }}>
         {holding ? (
-          <div style={{ fontSize: compact ? 12 : 13, color: 'var(--brown-light)', letterSpacing: '.04em' }}>
+          <div className="tabular-nums" style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', fontWeight: 500 }}>
             {cycles === 0 ? b.followCircle : `${cycles} ${cycles === 1 ? b.cyclesSingular : b.cyclesPlural}`}
           </div>
         ) : (
           <>
-            <div style={{ fontSize: compact ? 13 : 15, color: 'var(--brown)', fontFamily: "'DM Serif Display', serif" }}>{b.holdInstruction}</div>
-            <div style={{ fontSize: 12, color: 'var(--brown-light)', marginTop: 2 }}>{b.timing}</div>
+            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-primary)', fontWeight: 600 }}>{b.holdInstruction}</div>
+            <div className="tabular-nums" style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginTop: 2 }}>{b.timing}</div>
           </>
         )}
       </div>

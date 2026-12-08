@@ -12,10 +12,11 @@ export default function PatternsView() {
   const { t } = useI18n();
   const p = t.tracker.patterns;
   const { activeBabyId } = useActiveBaby();
-  const { entries: feedings } = useSubcollection(activeBabyId, 'feedings');
-  const { entries: sleeps } = useSubcollection(activeBabyId, 'sleeps', 'startTime');
-  const { entries: cryings } = useSubcollection(activeBabyId, 'cryings', 'startTime');
-  const { entries: growth } = useSubcollection(activeBabyId, 'growth', 'date');
+  const { entries: feedings, error: feedErr } = useSubcollection(activeBabyId, 'feedings');
+  const { entries: sleeps, error: sleepErr } = useSubcollection(activeBabyId, 'sleeps', 'startTime');
+  const { entries: cryings, error: cryErr } = useSubcollection(activeBabyId, 'cryings', 'startTime');
+  const { entries: growth, error: growthErr } = useSubcollection(activeBabyId, 'growth', 'date');
+  const error = feedErr || sleepErr || cryErr || growthErr;
 
   const [period, setPeriod] = useState('7d');
   const periodLabels = { today: p.periodToday, '7d': p.period7d, '30d': p.period30d };
@@ -37,40 +38,67 @@ export default function PatternsView() {
   const hasData = filteredFeedings.length > 0 || filteredSleeps.length > 0 || filteredCryings.length > 0 || growth.length >= 2;
 
   return (
-    <div>
-      <h3 style={{ fontSize: '1.15rem', color: 'var(--brown)', marginBottom: 16, fontFamily: "'DM Serif Display', serif" }}>{p.title}</h3>
+    <div style={{ fontFamily: 'var(--font-sans)' }}>
+      <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 16, fontFamily: 'var(--font-sans)' }}>
+        {p.title}
+      </h3>
 
-      <div style={{ display: 'flex', gap: 6, marginBottom: 20 }}>
+      {error && (
+        <div style={{
+          marginBottom: 14,
+          padding: '10px 14px',
+          borderRadius: 'var(--radius-md)',
+          background: 'var(--warm-soft)',
+          border: '1px solid var(--border)',
+          color: 'var(--warm-accent)',
+          fontSize: '0.85rem',
+        }}>
+          {error.message || t.auth?.error}
+        </div>
+      )}
+
+      <div className="lulla-segmented" role="tablist" aria-label={p.title} style={{ marginBottom: 20 }}>
         {PERIODS.map(pr => (
-          <button key={pr.key} onClick={() => setPeriod(pr.key)} style={{
-            padding: '7px 14px', borderRadius: 999,
-            border: period === pr.key ? '2px solid var(--sage)' : '1px solid var(--sage-light)',
-            background: period === pr.key ? 'var(--sage)' : 'white',
-            color: period === pr.key ? 'white' : 'var(--brown-light)',
-            fontSize: '0.85rem', fontWeight: 500, cursor: 'pointer',
-          }}>{periodLabels[pr.key]}</button>
+          <button
+            key={pr.key}
+            type="button"
+            role="tab"
+            aria-selected={period === pr.key}
+            onClick={() => setPeriod(pr.key)}
+            style={{ fontFamily: 'var(--font-sans)' }}
+          >
+            {periodLabels[pr.key]}
+          </button>
         ))}
       </div>
 
       {!hasData ? (
-        <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--brown-light)', fontSize: '0.95rem' }}>
+        <div style={{
+          textAlign: 'center',
+          padding: '3rem 1rem',
+          color: 'var(--text-secondary)',
+          fontSize: '0.95rem',
+          background: 'var(--bg-secondary)',
+          borderRadius: 'var(--radius-lg)',
+          border: '1px solid var(--border)',
+        }}>
           {p.noData}
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {filteredFeedings.length > 0 && (
             <ChartCard title={p.feedingChart}>
-              <BarChartSVG data={groupByDay(filteredFeedings, 'time')} color="var(--peach)" />
+              <BarChartSVG data={groupByDay(filteredFeedings, 'time')} color="var(--warm-accent)" />
             </ChartCard>
           )}
           {filteredSleeps.length > 0 && (
             <ChartCard title={p.sleepChart}>
-              <BarChartSVG data={groupByDaySum(filteredSleeps, 'startTime', 'durationMin')} color="var(--sage)" unit="min" />
+              <BarChartSVG data={groupByDaySum(filteredSleeps, 'startTime', 'durationMin')} color="var(--accent-primary)" unit="min" />
             </ChartCard>
           )}
           {filteredCryings.length > 0 && (
             <ChartCard title={p.cryingChart}>
-              <BarChartSVG data={groupByDaySum(filteredCryings, 'startTime', 'durationMin')} color="var(--peach-deep)" unit="min" />
+              <BarChartSVG data={groupByDaySum(filteredCryings, 'startTime', 'durationMin')} color="var(--accent-secondary)" unit="min" />
             </ChartCard>
           )}
         </div>
@@ -81,8 +109,22 @@ export default function PatternsView() {
 
 function ChartCard({ title, children }) {
   return (
-    <div style={{ background: 'var(--bg-secondary)', borderRadius: 16, padding: '16px', border: '1px solid var(--sage-light)' }}>
-      <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--brown-light)', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 8 }}>{title}</div>
+    <div style={{
+      background: 'var(--bg-secondary)',
+      borderRadius: 'var(--radius-lg)',
+      padding: '16px',
+      border: '1px solid var(--border)',
+    }}>
+      <div style={{
+        fontSize: '0.78rem',
+        fontWeight: 600,
+        color: 'var(--text-secondary)',
+        textTransform: 'uppercase',
+        letterSpacing: '0.06em',
+        marginBottom: 10,
+      }}>
+        {title}
+      </div>
       {children}
     </div>
   );
@@ -106,28 +148,45 @@ function groupByDaySum(entries, timeField, sumField) {
   return Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0])).map(([day, value]) => ({ day, value }));
 }
 
-function BarChartSVG({ data, color, unit }) {
+function BarChartSVG({ data, color }) {
   if (data.length === 0) return null;
   const W = 320;
-  const H = 120;
-  const pad = { top: 6, right: 6, bottom: 20, left: 6 };
+  const H = 124;
+  const pad = { top: 14, right: 8, bottom: 20, left: 8 };
   const maxVal = Math.max(...data.map(d => d.value), 1);
-  const barW = Math.min(32, (W - pad.left - pad.right) / data.length - 4);
+  const slotW = (W - pad.left - pad.right) / data.length;
+  const barW = Math.max(8, Math.min(32, slotW - 6));
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto' }}>
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
+      <line x1={pad.left} y1={H - pad.bottom} x2={W - pad.right} y2={H - pad.bottom} stroke="var(--border)" strokeWidth="1" />
       {data.map((d, i) => {
-        const x = pad.left + (i / data.length) * (W - pad.left - pad.right) + barW * 0.25;
-        const barH = (d.value / maxVal) * (H - pad.top - pad.bottom - 14);
+        const x = pad.left + i * slotW + (slotW - barW) / 2;
+        const barH = Math.max(2, (d.value / maxVal) * (H - pad.top - pad.bottom - 8));
         const y = H - pad.bottom - barH;
         const label = d.day.slice(5);
         return (
           <g key={d.day}>
-            <rect x={x} y={y} width={barW} height={barH} rx={4} fill={color} opacity={0.85} />
-            <text x={x + barW / 2} y={y - 3} textAnchor="middle" fontSize="8" fill="var(--brown)" fontWeight="600">
-              {d.value}{unit ? '' : ''}
+            <rect x={x} y={y} width={barW} height={barH} rx={4} fill={color} opacity={0.9} />
+            <text
+              x={x + barW / 2}
+              y={y - 4}
+              textAnchor="middle"
+              fontSize="8.5"
+              fill="var(--text-primary)"
+              fontWeight="600"
+              style={{ fontVariantNumeric: 'tabular-nums', fontFamily: 'var(--font-sans)' }}
+            >
+              {d.value}
             </text>
-            <text x={x + barW / 2} y={H - 4} textAnchor="middle" fontSize="7" fill="var(--brown-light)">
+            <text
+              x={x + barW / 2}
+              y={H - 5}
+              textAnchor="middle"
+              fontSize="7.5"
+              fill="var(--text-secondary)"
+              style={{ fontVariantNumeric: 'tabular-nums', fontFamily: 'var(--font-sans)' }}
+            >
               {label}
             </text>
           </g>
