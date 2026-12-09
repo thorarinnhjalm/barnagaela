@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, Phone, ArrowRight, ExternalLink } from 'lucide-react';
 import AccordionItem from '../components/AccordionItem';
@@ -155,6 +156,10 @@ function TopicPage({ topicKey }) {
             <BreathingButton size={172} compact />
           </div>
         </section>
+      )}
+
+      {topicKey === 'gratur' && lang === 'is' && topic.emergency?.steps && (
+        <CryingPractice steps={topic.emergency.steps} />
       )}
 
       {/* Age Filter + Tips */}
@@ -343,5 +348,143 @@ function TopicPage({ topicKey }) {
         </p>
       </footer>
     </div>
+  );
+}
+
+// Tilraun á íslensku. Engum svörum eða upplýsingum um foreldra er safnað.
+function CryingPractice({ steps }) {
+  const [answer, setAnswer] = useState('');
+  const [checked, setChecked] = useState(false);
+
+  return (
+    <section
+      aria-labelledby="crying-practice-title"
+      style={{
+        background: 'var(--bg-secondary)',
+        border: '1px solid var(--border)',
+        borderRadius: 'var(--radius-xl)',
+        padding: 'clamp(1.25rem, 3.5vw, 1.85rem)',
+        marginBottom: '2.75rem',
+      }}
+    >
+      <h2 id="crying-practice-title" style={{ fontSize: 'var(--text-heading)', marginBottom: '0.5rem' }}>
+        Æfðu þig fyrir erfiða stund
+      </h2>
+      <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-body)', maxWidth: '60ch', marginBottom: '1.1rem' }}>
+        Markmiðið: Að geta sagt hvað þú gerir fyrst og hvers vegna ef þú þarft hlé og enginn getur tekið við barninu.
+      </p>
+
+      <details style={{ padding: '0.65rem 0', borderTop: '1px solid var(--border)' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--text-primary)' }}>Sjáðu röðina</summary>
+        <ol style={{ paddingInlineStart: '1.4rem', display: 'grid', gap: '0.5rem', marginTop: '0.65rem' }}>
+          {steps.slice(0, 2).map((step) => (
+            <li
+              key={step}
+              style={{
+                padding: '0.6rem 0.85rem',
+                background: 'var(--bg-subtle)',
+                borderRadius: 'var(--radius-sm)',
+                color: 'var(--text-primary)',
+                fontSize: 'var(--text-body)',
+              }}
+            >
+              {step}
+            </li>
+          ))}
+        </ol>
+      </details>
+
+      <details style={{ padding: '0.65rem 0', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--text-primary)' }}>Lestu stutt dæmi</summary>
+        <p style={{ marginTop: '0.6rem', color: 'var(--text-secondary)', fontSize: 'var(--text-body)', maxWidth: '60ch' }}>
+          Barn Sóleyjar heldur áfram að gráta og hún finnur að hún þarf hlé. Enginn annar er heima. Hún leggur barnið á öruggan stað í rúminu sínu áður en hún fer stutta stund fram. Röðin skiptir máli: barnið þarf að vera öruggt áður en hún tekur hlé.
+        </p>
+      </details>
+
+      <form
+        style={{ marginTop: '1.25rem' }}
+        onSubmit={(event) => {
+          event.preventDefault();
+          setChecked(true);
+        }}
+      >
+        <fieldset style={{
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius-md)',
+          minWidth: 0,
+          padding: '1rem 1.15rem',
+          background: 'var(--bg-primary)',
+        }}>
+          <legend style={{ fontWeight: 600, fontSize: 'var(--text-sm)', padding: '0 0.4rem', color: 'var(--text-primary)' }}>
+            Prófaðu þig í nýju dæmi
+          </legend>
+          <p style={{ marginBottom: '0.75rem', color: 'var(--text-secondary)', fontSize: 'var(--text-body)', maxWidth: '58ch' }}>
+            Þú ert í heimsókn með barnið. Ferðarúmið er tilbúið, barnið grætur og þú þarft smá hlé. Enginn er við hendina til að taka við. Hvað gerirðu fyrst?
+          </p>
+          <label style={{ display: 'flex', gap: '0.6rem', padding: '0.5rem 0', alignItems: 'flex-start', cursor: 'pointer', color: 'var(--text-primary)', fontSize: 'var(--text-body)' }}>
+            <input
+              type="radio"
+              name="crying-practice"
+              value="pause"
+              checked={answer === 'pause'}
+              onChange={() => { setAnswer('pause'); setChecked(false); }}
+              style={{ marginTop: '0.3rem', accentColor: 'var(--accent-primary)' }}
+            />
+            <span>Fer fram til að róa mig og kem svo aftur til að leggja barnið í rúmið.</span>
+          </label>
+          <label style={{ display: 'flex', gap: '0.6rem', padding: '0.5rem 0', alignItems: 'flex-start', cursor: 'pointer', color: 'var(--text-primary)', fontSize: 'var(--text-body)' }}>
+            <input
+              type="radio"
+              name="crying-practice"
+              value="safe"
+              checked={answer === 'safe'}
+              onChange={() => { setAnswer('safe'); setChecked(false); }}
+              style={{ marginTop: '0.3rem', accentColor: 'var(--accent-primary)' }}
+            />
+            <span>Legg barnið örugglega í rúmið áður en ég tek mér hlé.</span>
+          </label>
+          <button
+            type="submit"
+            disabled={!answer}
+            className="lulla-btn-primary"
+            style={{
+              marginTop: '0.75rem',
+              padding: '0.55rem 1.15rem',
+              fontSize: 'var(--text-sm)',
+              opacity: answer ? 1 : 0.5,
+              cursor: answer ? 'pointer' : 'not-allowed',
+            }}
+          >
+            Athuga svarið
+          </button>
+          <div
+            role="status"
+            style={{
+              marginTop: '0.75rem',
+              fontSize: 'var(--text-sm)',
+              fontWeight: 500,
+              color: checked ? (answer === 'safe' ? 'var(--accent-primary)' : 'var(--warm-accent)') : 'var(--text-secondary)',
+            }}
+          >
+            {checked && (
+              answer === 'safe'
+                ? 'Já. Barnið er þá á öruggum stað áður en þú tekur hlé.'
+                : 'Röðin skiptir máli: leggðu barnið fyrst á öruggan stað. Taktu hlé á eftir.'
+            )}
+          </div>
+        </fieldset>
+      </form>
+
+      <p style={{ fontSize: 'var(--text-sm)', marginTop: '0.9rem' }}>
+        <a
+          href="https://www.nhs.uk/baby/caring-for-a-newborn/soothing-a-crying-baby/"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ color: 'var(--accent-primary)', textDecoration: 'underline', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
+        >
+          Heimild um grát og öruggt hlé (NHS) <ExternalLink size={12} />
+        </a>
+      </p>
+    </section>
   );
 }
